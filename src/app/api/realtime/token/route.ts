@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireEnv } from "@/lib/env";
+import { STALE_CALL_MS } from "@/lib/calls/closeCall";
 import { readConcurrencyLimit } from "@/lib/realtime/concurrency";
 import { readCostLimits, startOfTodayIst } from "@/lib/realtime/costGuards";
 import {
@@ -80,6 +81,18 @@ export async function POST(request: NextRequest) {
 
   const supabase = await createSupabaseServerClient();
   const admin = createSupabaseAdminClient();
+
+  // A call that is still `started` after the active window is not running: the tab
+  // is gone, the socket died, or the phone slept. Without this the row stays
+  // `started` for ever, which reads as a call in progress from yesterday and leaves
+  // the report nothing to work from. Cheap, bounded, and it runs before the counts
+  // that would otherwise include it.
+  await admin
+    .from("calls")
+    .update({ status: "failed", ended_by: "error", ended_at: new Date().toISOString() })
+    .eq("status", "started")
+    .lt("started_at", new Date(Date.now() - STALE_CALL_MS).toISOString());
+
   const startOfToday = startOfTodayIst(new Date()).toISOString();
   const activeSince = new Date(Date.now() - ACTIVE_CALL_WINDOW_MS).toISOString();
   const provider = readRealtimeProvider();
