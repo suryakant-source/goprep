@@ -129,6 +129,25 @@ jq -r '.packages | to_entries[] | select((.value.version // "") == "") | .key' p
 
 If you see `Bus error` again, delete `node_modules` and reinstall before you touch `package.json`.
 
+The same lesson applies to the working tree itself, not just the lock. This sandbox has restarted
+mid-run and left `node_modules` half-written, after which `vitest` fails with `ENOENT` or `permission
+denied` on its own binary. A green run in the working tree therefore proves nothing about what CI will
+do. Every push is verified in a separate clean copy installed with `npm ci`. Do not drop that step on a
+fast day: it is the only check that tests the tree that was actually pushed.
+
+## 12. Lane B builds B3 before B1 (2026-12-29)
+
+The plan numbers B1 first (migration, Supabase clients, middleware, `/login`), but two things beat the
+numbering. A1 imports `buildInstructions`, so B3 has to exist before A1 can start; and B1 needs a
+Supabase project and a Google OAuth client, which are console steps only the owner can do and had not
+landed. So the lane goes in dependency order: B3, then B2, then B4, and B1 when those console steps
+arrive. A reader following the plan's numbering will think the lane skipped B1. It has not.
+
+## 13. B1: the sign-in gate fails closed, and the callback cannot be an open redirect (2026-12-29)
+
+- **The middleware fails closed.** With `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` unset it returns a 503 naming both variables instead of letting the request through. A gate that opens when it is misconfigured is not a gate. The consequence worth knowing: a deploy with an empty environment now shows that 503 rather than the blank page T0 rendered. That is the right trade once sign-in is required, and it stops a half-configured deploy from looking healthy.
+- **The auth callback refuses to be an open redirect.** `safeRedirectPath` accepts only a single-slash path on this site and falls back to `/scenes` for `//host`, absolute URLs and backslashes. A callback that trusts its own query string is how a login page becomes a phishing hop.
+
 ## 14. Voice provider: Gemini Live over WebRTC, and the consent that goes with it (2026-12-29)
 
 - **Provider.** Gemini Live replaced OpenAI Realtime because Google's free tier is the only one with a real
