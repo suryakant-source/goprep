@@ -1,0 +1,146 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { requireEnv } from "@/lib/env";
+import { readConcurrencyLimit } from "@/lib/realtime/concurrency";
+import { readCostLimits, startOfTodayIst } from "@/lib/realtime/costGuards";
+import {
+  buildGeminiHeaders,
+  buildGeminiInteractionRequest,
+  GEMINI_INTERACTIONS_URL,
+  geminiAuthTokensUrl,
+  readAuthToken,
+  readInteractionId,
+} from "@/lib/realtime/gemini";
+import { issueRealtimeToken, type ProviderSession } from "@/lib/realtime/issueToken";
+import {
+  readRealtimeModel,
+  readRealtimeProvider,
+  realtimeApiKeyVariable,
+} from "@/lib/realtime/provider";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getScene } from "@/lib/scenes";
+import type { TutorStyle } from "@/shared/types";
+
+/** A call that started this long ago and never finished is treated as gone. */
+const ACTIVE_CALL_WINDOW_MS = 15 * 60_000;
+
+const RequestSchema = z.object({
+  sceneId: z.string().min(1),
+  tutorStyle: z.enum(["kind", "strict"]),
+});
+
+async function createProviderSession(input: {
+  sceneId: string;
+  tutorStyle: TutorStyle;
+  model: string;
+}): Promise<ProviderSession> {
+  const provider = readRealtimeProvider();
+  if (provider !== "gemini") {
+    // Only the Gemini track is wired; the interface exists so the other one is a
+    // small module rather than a rewrite.
+    throw new Error("provider not wired");
+  }
+
+  const apiKey = requireEnv(realtimeApiKeyVariable(provider));
+  const scene = getScene(input.sceneId);
+  const body = buildGeminiInteractionRequest({
+    scene,
+    tutorStyle: input.tutorStyle,
+    model: input.model,
+  });
+
+  const created = await fetch(GEMINI_INTERACTIONS_URL, {
+    method: "POST",
+    headers: buildGeminiHeaders(apiKey),
+    body: JSON.stringify(body),
+  });
+  if (!created.ok) throw new Error(`interaction failed: ${created.status}`);
+
+  const interactionId = readInteractionId(await created.json());
+  if (!interactionId) throw new Error("interaction id missing");
+
+  const minted = await fetch(geminiAuthTokensUrl(interactionId), {
+    method: "POST",
+    headers: buildGeminiHeaders(apiKey),
+  });
+  if (!minted.ok) throw new Error(`auth token failed: ${minted.status}`);
+
+  const authToken = readAuthToken(await minted.json());
+  if (!authToken) throw new Error("auth token missing");
+
+  return { interactionId, authToken };
+}
+
+export async function POST(request: NextRequest) {
+  const parsed = RequestSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ message: "Bad request." }, { status: 400 });
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const admin = createSupabaseAdminClient();
+  const startOfToday = startOfTodayIst(new Date()).toISOString();
+  const activeSince = new Date(Date.now() - ACTIVE_CALL_WINDOW_MS).toISOString();
+  const provider = readRealtimeProvider();
+
+  const result = await issueRealtimeToken(parsed.data, {
+    getUser: async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      return user ? { id: user.id } : null;
+    },
+    countUserCallsToday: async (userId) => {
+      const { count } = await admin
+        .from("calls")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .gte("started_at", startOfToday);
+      return count ?? 0;
+    },
+    countAllCallsToday: async () => {
+      const { count } = await admin
+        .from("calls")
+        .select("id", { count: "exact", head: true })
+        .gte("started_at", startOfToday);
+      return count ?? 0;
+    },
+    countActiveCalls: async () => {
+      const { count } = await admin
+        .from("calls")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "started")
+        .gte("started_at", activeSince);
+      return count ?? 0;
+    },
+    insertCall: async (row) => {
+      const { data, error } = await admin
+        .from("calls")
+        .insert({
+          user_id: row.userId,
+          scene_id: row.sceneId,
+          tutor_style: row.tutorStyle,
+          realtime_model: row.model,
+          status: "started",
+        })
+        .select("id")
+        .single();
+      if (error || !data) throw new Error("could not create the call");
+      return { id: data.id as string };
+    },
+    markCallFailed: async (callId) => {
+      await admin.from("calls").update({ status: "failed" }).eq("id", callId);
+    },
+    createProviderSession,
+    limits: readCostLimits(),
+    concurrencyLimit: readConcurrencyLimit(),
+    model: readRealtimeModel(provider),
+  });
+
+  if (!result.ok) {
+    return NextResponse.json({ message: result.message }, { status: result.status });
+  }
+
+  return NextResponse.json(result.body, { headers: { "Cache-Control": "no-store" } });
+}

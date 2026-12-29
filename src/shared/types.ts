@@ -47,7 +47,8 @@ export interface CompleteCallRequest {
 export interface TokenResponse {
   // body returned by POST /api/realtime/token
   callId: string;
-  clientSecret: string;       // short-lived OpenAI key for the browser
+  clientSecret: string;       // short-lived provider token for the browser
+  interactionId: string;      // the provider session the browser negotiates against
   model: string;
   minutes: number;
 }
