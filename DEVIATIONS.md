@@ -168,3 +168,26 @@ arrive. A reader following the plan's numbering will think the lane skipped B1. 
 - **Unverified until the first live call:** whether the interaction's `system_instruction` actually holds.
   The first call must try to talk the coach off its brief and confirm it refuses. If it does not, that is
   a blocker, not a follow-up.
+
+## 15. The wrap-up is approximate, and the creation-time lock is the only lock (2026-12-29)
+
+**Plan 8.5 sent the wrap-up mid-call** with `session.update` carrying new instructions. The Live Interactions
+docs say `interaction.update` is rejected (`PERMISSION_DENIED`) on `auth_tokens/...` sessions, and this app's
+sessions are exactly those - the browser holds an ephemeral token. So the client cannot inject a wrap-up.
+
+What we do instead: the time check is in the instructions from the start, phrased against the scene's length
+("aim to wind the conversation down after about N minutes"), and the client stops the call at the hard stop.
+
+The limitation, stated plainly: **the model cannot see the clock, so the wrap-up is approximate; the hard stop
+is exact and is the client's.** If the wrap-up turns out to matter for report quality, the fix is a second
+short call to the report model summarising the stored transcript - not a change of transport. Routing audio
+through our own server to buy a precise wrap-up would trade away the latency that is the whole product.
+
+**Why the instruction-lock test is not optional.** The same restriction applies to `system_instruction`: it
+cannot be corrected mid-call on an ephemeral session either. So the instructions locked into the interaction at
+creation are the only instructions there are. D1 must include one deliberate attempt to talk the coach off its
+brief and confirm it refuses; if it does not, the session works and is simply unconstrained, which is invisible
+to everyone except the person being coached.
+
+**And the transcript is the source of truth for the report**, not the model's closing remarks: an approximate
+wrap-up means the last thing the coach says is a hint at best.

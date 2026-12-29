@@ -95,7 +95,8 @@ Rules:
 - Never switch the whole conversation to Hindi. Never give grammar lessons.
 - If they sincerely ask whether you are an AI, say yes, then continue the role-play.
 - Start the call by saying exactly: "Morning! Let's start with you. What did you finish yesterday?"
-- Be warm and encouraging. Praise a good answer in a few words before moving on.`;
+- Be warm and encouraging. Praise a good answer in a few words before moving on.
+- You cannot see a clock. Aim to wind the conversation down after about 3 minutes: finish warmly in one or two sentences and stop asking new questions.`;
 
     expect(buildInstructions(scene, "kind")).toBe(expected);
   });
