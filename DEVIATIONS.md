@@ -129,16 +129,23 @@ jq -r '.packages | to_entries[] | select((.value.version // "") == "") | .key' p
 
 If you see `Bus error` again, delete `node_modules` and reinstall before you touch `package.json`.
 
-The same lesson applies to the working tree itself, not just the lock. This sandbox has restarted
-mid-run and left `node_modules` half-written, after which `vitest` fails with `ENOENT` or `permission
-denied` on its own binary. A green run in the working tree therefore proves nothing about what CI will
-do. Every push is verified in a separate clean copy installed with `npm ci`. Do not drop that step on a
-fast day: it is the only check that tests the tree that was actually pushed.
+## 14. Voice provider: Gemini Live over WebRTC, and the consent that goes with it (2026-12-29)
 
-## 12. Lane B builds B3 before B1 (2026-12-29)
-
-The plan numbers B1 first (migration, Supabase clients, middleware, `/login`), but two things beat the
-numbering. A1 imports `buildInstructions`, so B3 has to exist before A1 can start; and B1 needs a
-Supabase project and a Google OAuth client, which are console steps only the owner can do and had not
-landed. So the lane goes in dependency order: B3, then B2, then B4, and B1 when those console steps
-arrive. A reader following the plan's numbering will think the lane skipped B1. It has not.
+- **Provider.** Gemini Live replaced OpenAI Realtime because Google's free tier is the only one with a real
+  speech-to-speech allowance. `REALTIME_PROVIDER` keeps the swap to one line. `lib/realtime/gemini.ts`
+  builds the interaction and the `:webrtc` URL; the browser connects with `@google/genai`.
+- **Transport.** WebRTC, not the WebSocket track. The docs put browsers on the Live Interactions API:
+  create the interaction server-side with `store: false`, mint an interaction-scoped token, then SDP to
+  `/v1beta/interactions/{id}:webrtc`. The older `auth_tokens` + `liveConnectConstraints` shape is the
+  socket track and was removed.
+- **Consent.** `src/shared/consent.ts` carries the wording drafted for the free tier, the checkbox label
+  and `AUDIO_CONSENT_VERSION`. It is a draft and must not ship before the owner has read it. The claim
+  "we don't keep audio recordings" is checked against the code: nothing in `src/` uses `MediaRecorder`, a
+  Blob, or Supabase Storage, and only transcript text is persisted. If audio is ever stored, that
+  sentence changes first.
+- **Wanted when the migration is next touched, not as its own migration:** a version column on
+  `profiles` alongside `notice_accepted_at`, so a recorded acceptance names the words that were accepted.
+  The constant exists today; the column does not.
+- **Unverified until the first live call:** whether the interaction's `system_instruction` actually holds.
+  The first call must try to talk the coach off its brief and confirm it refuses. If it does not, that is
+  a blocker, not a follow-up.
