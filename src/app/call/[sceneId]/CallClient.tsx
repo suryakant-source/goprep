@@ -57,6 +57,7 @@ export function CallClient({ scene, tutorStyle }: { scene: Scene; tutorStyle: Tu
   const startedAtRef = useRef<number | null>(null);
   const wrapUpSentRef = useRef(false);
   const hardStopSentRef = useRef(false);
+  const eventsSeenRef = useRef(0);
 
   const totalSeconds = scene.minutes * 60;
   const wrapUpAfter = wrapUpAtSeconds(scene.minutes);
@@ -99,6 +100,7 @@ export function CallClient({ scene, tutorStyle }: { scene: Scene; tutorStyle: Tu
         durationSec: Math.round((Date.now() - startedAt) / 1000),
         userSpeakingMs: assembler.userSpeakingMs,
         endedBy,
+        eventsSeen: eventsSeenRef.current,
       };
 
       try {
@@ -185,6 +187,7 @@ export function CallClient({ scene, tutorStyle }: { scene: Scene; tutorStyle: Tu
         mediaStream: stream,
         audioElement: audio,
         onServerEvent: (event) => {
+          eventsSeenRef.current += 1;
           assemblerRef.current?.handleEvent(event as RealtimeServerEvent);
           refreshCaptions();
         },
