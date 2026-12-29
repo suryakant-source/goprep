@@ -128,3 +128,17 @@ jq -r '.packages | to_entries[] | select((.value.version // "") == "") | .key' p
 ```
 
 If you see `Bus error` again, delete `node_modules` and reinstall before you touch `package.json`.
+
+The same lesson applies to the working tree itself, not just the lock. This sandbox has restarted
+mid-run and left `node_modules` half-written, after which `vitest` fails with `ENOENT` or `permission
+denied` on its own binary. A green run in the working tree therefore proves nothing about what CI will
+do. Every push is verified in a separate clean copy installed with `npm ci`. Do not drop that step on a
+fast day: it is the only check that tests the tree that was actually pushed.
+
+## 12. Lane B builds B3 before B1 (2026-12-29)
+
+The plan numbers B1 first (migration, Supabase clients, middleware, `/login`), but two things beat the
+numbering. A1 imports `buildInstructions`, so B3 has to exist before A1 can start; and B1 needs a
+Supabase project and a Google OAuth client, which are console steps only the owner can do and had not
+landed. So the lane goes in dependency order: B3, then B2, then B4, and B1 when those console steps
+arrive. A reader following the plan's numbering will think the lane skipped B1. It has not.
