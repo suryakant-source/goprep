@@ -47,6 +47,7 @@ export const CompleteCallRequestSchema = z.object({
   durationSec: z.number(),
   userSpeakingMs: z.number(),
   endedBy: z.enum(["user", "timer", "error"]),
+  eventsSeen: z.number().int().min(0).optional(),
 });
 
 export const CallReportSchema = z.object({

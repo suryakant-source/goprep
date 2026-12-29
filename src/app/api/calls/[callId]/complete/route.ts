@@ -91,6 +91,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ca
     sceneId: (existingCall as CallRow & { scene_id?: string }).scene_id ?? "",
     transcript: body.transcript,
     userSpeakingMs: body.userSpeakingMs,
+    eventsSeen: body.eventsSeen,
   });
 
   return NextResponse.json({ status: "completed", alreadyClosed: false, report }, { status: 200 });

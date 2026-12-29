@@ -18,6 +18,9 @@ import type { TranscriptTurn } from "@/shared/types";
  *
  * `upsert` on call_id, because the retry route reruns this for the same call.
  */
+export const NO_TRANSCRIPT_MESSAGE =
+  "No transcript was received from the voice service";
+
 export async function writeReportForCall(input: {
   admin: SupabaseClient;
   callId: string;
@@ -25,10 +28,15 @@ export async function writeReportForCall(input: {
   sceneId: string;
   transcript: TranscriptTurn[];
   userSpeakingMs: number;
+  eventsSeen?: number;
 }): Promise<{ status: "ready" | "failed"; stars: number; error?: string }> {
   const { admin, callId, userId, sceneId, transcript, userSpeakingMs } = input;
 
   if (tooShortToReport(transcript)) {
+    // Two very different failures look identical from the outside, and the fix for
+    // each is somewhere else: nobody spoke, or the caption events never arrived.
+    const reason =
+      input.eventsSeen === 0 ? NO_TRANSCRIPT_MESSAGE : TOO_SHORT_MESSAGE;
     await admin.from("reports").upsert(
       {
         call_id: callId,
@@ -38,11 +46,11 @@ export async function writeReportForCall(input: {
         metrics: computeMetrics(transcript, userSpeakingMs),
         stars: 0,
         report_model: null,
-        error: TOO_SHORT_MESSAGE,
+        error: reason,
       },
       { onConflict: "call_id" },
     );
-    return { status: "failed", stars: 0, error: TOO_SHORT_MESSAGE };
+    return { status: "failed", stars: 0, error: reason };
   }
 
   const scene = getScene(sceneId);

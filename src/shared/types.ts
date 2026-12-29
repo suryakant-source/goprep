@@ -42,6 +42,13 @@ export interface CompleteCallRequest {
   durationSec: number;        // wall-clock call length
   userSpeakingMs: number;     // summed from speech_started/speech_stopped
   endedBy: "user" | "timer" | "error";
+  /**
+   * How many events the browser received from the voice service. Optional and
+   * diagnostic: when a call produces no transcript, this is the difference between
+   * "nobody spoke" and "the events never reached us", and it is the only place that
+   * difference can be recorded without a browser console.
+   */
+  eventsSeen?: number;
 }
 
 export interface TokenResponse {
