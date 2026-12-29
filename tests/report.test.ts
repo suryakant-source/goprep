@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeMetrics } from "@/lib/metrics";
 import { buildReportInput, REPORT_SYSTEM_PROMPT } from "@/lib/report/buildReportInput";
-import { postProcess } from "@/lib/report/postProcess";
+import { NO_VERIFIED_FIXES_NOTE, normalizeForMatch, postProcess } from "@/lib/report/postProcess";
 import { getScene } from "@/lib/scenes";
 import type { CallReport } from "@/shared/schemas";
 import type { TranscriptTurn } from "@/shared/types";
@@ -39,9 +39,9 @@ function report(overrides: Partial<CallReport> = {}): CallReport {
   };
 }
 
-describe("postProcess", () => {
+describe("postProcess shape", () => {
   it("trims the fixes to three and the phrases to five", () => {
-    const { report: processed } = postProcess(report(), scene.goals);
+    const { report: processed } = postProcess(report(), scene.goals, transcript);
     expect(processed.fixes).toHaveLength(3);
     expect(processed.phrases).toHaveLength(5);
     expect(processed.fixes[2].said).toBe("um");
@@ -51,12 +51,13 @@ describe("postProcess", () => {
     const { report: processed } = postProcess(
       report({ scores: { fluency: 99, clarity: 0, grammar: 7, confidence: -3 } }),
       scene.goals,
+      transcript,
     );
     expect(processed.scores).toEqual({ fluency: 5, clarity: 1, grammar: 5, confidence: 1 });
   });
 
   it("counts stars from the goals that were met", () => {
-    expect(postProcess(report(), scene.goals).stars).toBe(2);
+    expect(postProcess(report(), scene.goals, transcript).stars).toBe(2);
     const allMet = report({
       goals: [
         { goalId: "g1", met: true, evidence: "a" },
@@ -64,7 +65,7 @@ describe("postProcess", () => {
         { goalId: "g3", met: true, evidence: "c" },
       ],
     });
-    expect(postProcess(allMet, scene.goals).stars).toBe(3);
+    expect(postProcess(allMet, scene.goals, transcript).stars).toBe(3);
   });
 
   it("keeps exactly the three scene goals, in order, even when the model repeats or drops one", () => {
@@ -74,7 +75,7 @@ describe("postProcess", () => {
         { goalId: "g2", met: true, evidence: "b again" },
       ],
     });
-    const { report: processed } = postProcess(messy, scene.goals);
+    const { report: processed } = postProcess(messy, scene.goals, transcript);
     expect(processed.goals.map((goal) => goal.goalId)).toEqual(["g1", "g2", "g3"]);
     expect(processed.goals[0].met).toBe(false);
     expect(processed.goals[0].evidence).toContain(scene.goals[0].text);
@@ -82,14 +83,94 @@ describe("postProcess", () => {
   });
 
   it("never reports more than three stars", () => {
-    const duplicates = report({
-      goals: [
-        { goalId: "g1", met: true, evidence: "a" },
-        { goalId: "g2", met: true, evidence: "b" },
-        { goalId: "g3", met: true, evidence: "c" },
+    expect(postProcess(report(), scene.goals, transcript).stars).toBe(2);
+  });
+});
+
+describe("quote verification", () => {
+  it("keeps a fix whose quote is really in a user turn", () => {
+    const { report: processed, droppedFixes } = postProcess(report(), scene.goals, transcript);
+    expect(processed.fixes.map((fix) => fix.said)).toContain("I have a doubt");
+    expect(droppedFixes).toBe(1); // "a fourth fix" was never said
+  });
+
+  it("drops a fix quoting words the user never said", () => {
+    const invented = report({
+      fixes: [
+        { said: "I am a team player with strong leadership", better: "x", why: "y" },
+        { said: "I have a doubt", better: "I have a question", why: "Clearer." },
       ],
     });
-    expect(postProcess(duplicates, scene.goals).stars).toBe(3);
+    const { report: processed, droppedFixes } = postProcess(invented, scene.goals, transcript);
+    expect(processed.fixes).toHaveLength(1);
+    expect(processed.fixes[0].said).toBe("I have a doubt");
+    expect(droppedFixes).toBe(1);
+  });
+
+  it("drops a fix that quotes the AI rather than the user", () => {
+    const aiQuote = report({
+      fixes: [{ said: "why do you want to join us", better: "x", why: "y" }],
+    });
+    const { report: processed } = postProcess(aiQuote, scene.goals, transcript);
+    expect(processed.fixes).toHaveLength(0);
+  });
+
+  it("keeps a real quote that differs only in case, spacing or punctuation", () => {
+    const variants = report({
+      fixes: [
+        { said: "I AM WORKING HERE SINCE 2021", better: "x", why: "y" },
+        { said: "I am  working   here since 2021!", better: "x", why: "y" },
+        { said: "“I have a doubt”", better: "x", why: "y" },
+      ],
+    });
+    const { report: processed, droppedFixes } = postProcess(variants, scene.goals, transcript);
+    expect(droppedFixes).toBe(0);
+    expect(processed.fixes).toHaveLength(3);
+  });
+
+  it("verifies before trimming, so an invented quote does not use up one of the three slots", () => {
+    const mixed = report({
+      fixes: [
+        { said: "totally invented sentence", better: "x", why: "y" },
+        { said: "I am working here since 2021", better: "x", why: "y" },
+        { said: "I have a doubt", better: "x", why: "y" },
+        { said: "I am good at listening", better: "x", why: "y" },
+      ],
+    });
+    const { report: processed } = postProcess(mixed, scene.goals, transcript);
+    expect(processed.fixes).toHaveLength(3);
+    expect(processed.fixes.map((fix) => fix.said)).not.toContain("totally invented sentence");
+  });
+
+  it("says so in the summary when every fix was dropped, rather than returning a silent empty list", () => {
+    const allInvented = report({
+      fixes: [
+        { said: "words nobody said", better: "x", why: "y" },
+        { said: "more words nobody said", better: "x", why: "y" },
+      ],
+    });
+    const { report: processed, droppedFixes } = postProcess(allInvented, scene.goals, transcript);
+    expect(processed.fixes).toEqual([]);
+    expect(droppedFixes).toBe(2);
+    expect(processed.summary).toContain(NO_VERIFIED_FIXES_NOTE);
+    expect(processed.summary).toContain("You spoke clearly.");
+  });
+
+  it("leaves the summary alone when no fixes were suggested at all", () => {
+    const none = report({ fixes: [] });
+    const { report: processed } = postProcess(none, scene.goals, transcript);
+    expect(processed.fixes).toEqual([]);
+    expect(processed.summary).toBe("You spoke clearly. Work on pacing.");
+  });
+
+  it("does not verify phrases, which are suggestions and not quotes", () => {
+    const { report: processed } = postProcess(report(), scene.goals, transcript);
+    expect(processed.phrases).toHaveLength(5);
+  });
+
+  it("normalises text the same way on both sides", () => {
+    expect(normalizeForMatch("  I don’t   KNOW!  ")).toBe("i don't know");
+    expect(normalizeForMatch("2021,")).toBe("2021");
   });
 });
 
@@ -152,14 +233,15 @@ describe("buildReportInput", () => {
 });
 
 describe("fixture transcript end to end", () => {
-  it("turns a transcript into a prompt and a processed report without a key or a database", () => {
+  it("turns a transcript into a prompt and a verified report without a key or a database", () => {
     const metrics = computeMetrics(transcript, 45_000);
     const input = buildReportInput(scene, transcript, metrics);
     expect(input).toContain("I am working here since 2021");
 
-    const processed = postProcess(report(), scene.goals);
+    const processed = postProcess(report(), scene.goals, transcript);
     expect(processed.stars).toBe(2);
     expect(processed.report.fixes).toHaveLength(3);
+    expect(processed.droppedFixes).toBe(1);
     expect(processed.report.goals).toHaveLength(3);
     expect(processed.report.scores.fluency).toBe(3);
   });
