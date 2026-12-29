@@ -63,11 +63,26 @@ export default async function ReportPage({ params }: { params: Promise<{ callId:
 
       {!reportRow ? (
         <section className="mt-6 rounded-xl border border-neutral-200 p-4">
-          <p className="text-sm text-neutral-800">
-            We are still writing this one. It usually takes a few seconds; this page shows the report as
-            soon as it is ready.
-          </p>
-          <p className="mt-2 text-xs text-neutral-500">Reload in a moment.</p>
+          {call.status === "started" ? (
+            <>
+              <p className="text-sm text-neutral-800">
+                This call has not finished yet, so there is nothing to report on. End the call and the
+                report appears here.
+              </p>
+            </>
+          ) : call.status === "failed" ? (
+            <p className="text-sm text-neutral-800">
+              This call ended before it finished, so there is no report for it. A call that loses its
+              connection keeps whatever was said, but there was not enough here to coach.
+            </p>
+          ) : (
+            <>
+              <p className="text-sm text-neutral-800">
+                We are still writing this one. It usually takes a few seconds.
+              </p>
+              <p className="mt-2 text-xs text-neutral-500">Reload in a moment.</p>
+            </>
+          )}
         </section>
       ) : null}
 
