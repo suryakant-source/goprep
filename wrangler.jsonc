@@ -1,8 +1,16 @@
 {
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "speaking-coach",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "observability": { "enabled": true }
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "speaking-coach" }],
+  "observability": { "enabled": true },
+  "vars": {
+    "MAX_CALLS_PER_USER_PER_DAY": "20",
+    "MAX_CALLS_PER_DAY_ALL_USERS": "200",
+    "REALTIME_MODEL": "gpt-realtime-2.1-mini",
+    "REPORT_MODEL": "claude-opus-5-6"
+  }
 }
