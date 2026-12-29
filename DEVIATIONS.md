@@ -142,3 +142,8 @@ numbering. A1 imports `buildInstructions`, so B3 has to exist before A1 can star
 Supabase project and a Google OAuth client, which are console steps only the owner can do and had not
 landed. So the lane goes in dependency order: B3, then B2, then B4, and B1 when those console steps
 arrive. A reader following the plan's numbering will think the lane skipped B1. It has not.
+
+## 13. B1: the sign-in gate fails closed, and the callback cannot be an open redirect (2026-12-29)
+
+- **The middleware fails closed.** With `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` unset it returns a 503 naming both variables instead of letting the request through. A gate that opens when it is misconfigured is not a gate. The consequence worth knowing: a deploy with an empty environment now shows that 503 rather than the blank page T0 rendered. That is the right trade once sign-in is required, and it stops a half-configured deploy from looking healthy.
+- **The auth callback refuses to be an open redirect.** `safeRedirectPath` accepts only a single-slash path on this site and falls back to `/scenes` for `//host`, absolute URLs and backslashes. A callback that trusts its own query string is how a login page becomes a phishing hop.
