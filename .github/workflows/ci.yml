@@ -1,0 +1,176 @@
+name: Continuous Integration (Lint, Typecheck, Test & Build)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+# Shaped like Carrier-hound's ci.yml: pull requests share one group per PR and a
+# newer push cancels the superseded run; a push to main queues behind the running
+# build instead of cancelling it, because a cancelled merge run cannot be read
+# afterwards. A manual dispatch gets a group of its own.
+concurrency:
+  group: "ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || (github.ref == 'refs/heads/main' && 'main') || format('run-{0}', github.run_id) }}"
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # T0 acceptance is that the app builds with no secrets at all. If a build ever
+  # needs one of these, it fails here rather than at deploy time.
+  OPENAI_API_KEY: ''
+  ANTHROPIC_API_KEY: ''
+  NEXT_PUBLIC_SUPABASE_URL: ''
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: ''
+  SUPABASE_SERVICE_ROLE_KEY: ''
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  # The change detector. Everything below it is skipped when a push touches no
+  # code (docs only), so the required check stays cheap without going red.
+  changes:
+    name: Detect Changed Paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Filter Changed Paths
+        id: filter
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            code:
+              - 'src/**'
+              - 'tests/**'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'tsconfig.json'
+              - 'next.config.ts'
+              - 'postcss.config.mjs'
+              - 'eslint.config.mjs'
+              - 'vitest.config.ts'
+              - '.node-version'
+              - '.github/workflows/ci.yml'
+
+  lint:
+    name: Lint
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: 'npm'
+      - name: Install Dependencies
+        run: npm ci
+      - name: Run ESLint
+        run: npm run lint
+
+  typecheck:
+    name: Typecheck
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: 'npm'
+      - name: Install Dependencies
+        run: npm ci
+      - name: Run Type Check
+        run: npm run typecheck
+
+  test:
+    name: Unit Tests (vitest)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: 'npm'
+      - name: Install Dependencies
+        run: npm ci
+      - name: Run Tests
+        run: npm run test
+
+  build:
+    name: Build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: 'npm'
+      - name: Install Dependencies
+        run: npm ci
+      - name: Build with an empty environment
+        run: npm run build
+
+  # The one required check. It runs no checks of its own: it passes only when the
+  # change detector succeeded and every job below it either passed or was skipped
+  # because the detector said there was no code change.
+  #
+  # Two rules, both learned the hard way on Carrier-hound:
+  #   - a skipped job is fine, because the detector decided it was not needed;
+  #   - a failed detector is never fine, because then nothing below it ran and
+  #     "skipped" would be hiding a broken workflow rather than a docs-only push.
+  # `!cancelled()` keeps the gate honest for real failures and quiet for a
+  # deliberately cancelled pull-request run.
+  ci-gate:
+    name: Lint, Typecheck, Test & Build
+    if: ${{ !cancelled() }}
+    needs: [changes, lint, typecheck, test, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless the change detector succeeded
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          CHANGES_CODE: ${{ needs.changes.outputs.code }}
+        run: |
+          echo "changes: $CHANGES_RESULT (code=$CHANGES_CODE)"
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "::error::the change detector did not succeed, so the jobs below it prove nothing"
+            exit 1
+          fi
+
+      - name: Fail unless every check passed or was skipped
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          not_green=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.key != "changes") | select(.value.result != "success" and .value.result != "skipped")] | length')
+          if [ "$not_green" -ne 0 ]; then
+            echo "::error::$not_green job(s) neither passed nor were skipped"
+            exit 1
+          fi

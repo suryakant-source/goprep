@@ -1,0 +1,39 @@
+{
+  "id": "interview_tell_me_about_yourself",
+  "track": "interview",
+  "title": "Tell Me About Yourself",
+  "task": "Introduce yourself the way you would at the start of an interview",
+  "minutes": 4,
+  "persona": {
+    "name": "Riya",
+    "role": "HR interviewer at an Indian IT company, hiring freshers"
+  },
+  "scenario": "It is a first-round interview on a video call. The user is a fresher applying for a junior software role. Riya has the user's resume in front of her and asks about their education, one project, and why they want this role.",
+  "openingLine": "Hi, I'm Riya from HR. Thanks for making the time today. To start, tell me a little about yourself.",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Give a 45 to 60 second intro: your education, one project or internship, and the role you want",
+      "starterPhrases": [
+        "I completed my degree in ... from ...",
+        "I'm looking for a junior ... role where I can ..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Answer one follow-up question about that project",
+      "starterPhrases": [
+        "In that project, my main job was ...",
+        "The part I built myself was ..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Say why this role fits you",
+      "starterPhrases": [
+        "This role fits me because ...",
+        "I think I can help the team by ..."
+      ]
+    }
+  ]
+}

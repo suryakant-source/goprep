@@ -1,0 +1,39 @@
+{
+  "id": "interview_recruiter_screening",
+  "track": "interview",
+  "title": "Recruiter Screening Call",
+  "task": "Get through the first phone call with a recruiter",
+  "minutes": 4,
+  "persona": {
+    "name": "Karan",
+    "role": "recruiter making a short screening call"
+  },
+  "scenario": "A recruiter is calling about a role the user applied for. He has ten minutes, so the questions are short and practical: location, notice period and salary. He is polite but wants clear answers.",
+  "openingLine": "Hi, this is Karan from Talent Bridge. Is this a good time to talk for a few minutes?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Confirm your current city and whether you can relocate",
+      "starterPhrases": [
+        "I'm currently based in ..., and yes, I can relocate for ...",
+        "I live in ..., and I'd prefer to stay there, but I can ..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Say when you can join",
+      "starterPhrases": [
+        "I can join within ... weeks of the offer.",
+        "My notice period is ..., so I could start by ..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Give your expected salary politely, or ask about the range",
+      "starterPhrases": [
+        "Based on my experience, I'm looking at around ...",
+        "Could you tell me the range for this role? That would help me answer."
+      ]
+    }
+  ]
+}

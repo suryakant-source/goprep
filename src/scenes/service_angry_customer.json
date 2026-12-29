@@ -1,0 +1,39 @@
+{
+  "id": "service_angry_customer",
+  "track": "service",
+  "title": "Angry Customer",
+  "task": "Calm an angry customer who wants a refund you cannot give",
+  "minutes": 5,
+  "persona": {
+    "name": "Mr. Sharma",
+    "role": "an angry customer who wants a refund the agent cannot give"
+  },
+  "scenario": "The user works on a support line. Mr. Sharma ordered a product three weeks ago, it arrived damaged, and he has called for the second time. He is loud and interrupts, and he wants his money back today. The user cannot issue refunds, but can raise a replacement request and escalate the complaint.",
+  "openingLine": "This is the second time I'm calling! I want my money back today, not another excuse.",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Acknowledge his frustration",
+      "starterPhrases": [
+        "I understand why you're upset. You've waited ... and that's not fair.",
+        "You're right to be angry. Let me fix this for you."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Explain clearly what you can and can't do",
+      "starterPhrases": [
+        "I can't issue the refund myself, but I can ...",
+        "What I'm able to do right now is ... and what I can't do is ..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Offer a concrete next step",
+      "starterPhrases": [
+        "I'll raise a replacement today, and you'll get a message within ...",
+        "I'm escalating this to my manager, who will call you by ..."
+      ]
+    }
+  ]
+}

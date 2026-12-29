@@ -1,0 +1,39 @@
+{
+  "id": "office_team_intro",
+  "track": "office",
+  "title": "Introduce Yourself to the Team",
+  "task": "Say hello to your new team on your first day",
+  "minutes": 3,
+  "persona": {
+    "name": "Neha",
+    "role": "team lead welcoming a new joiner"
+  },
+  "scenario": "It is the first team call of the week and the user joined two days ago. Neha introduces them to the rest of the team and invites them to say a few words. Six people are listening.",
+  "openingLine": "Everyone, this is our new teammate. Go ahead and introduce yourself!",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Introduce your name, role and background",
+      "starterPhrases": [
+        "Hi everyone, I'm ... and I've joined as a ...",
+        "Before this, I was working on ... for ... years."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Share one thing you look forward to",
+      "starterPhrases": [
+        "I'm looking forward to learning ...",
+        "One thing I'm excited about is ..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Ask one question about the team",
+      "starterPhrases": [
+        "Could someone tell me how the ... usually works?",
+        "What does a normal week look like for the team?"
+      ]
+    }
+  ]
+}

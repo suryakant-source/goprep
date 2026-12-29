@@ -1,0 +1,39 @@
+{
+  "id": "interview_project_walkthrough",
+  "track": "interview",
+  "title": "Project Walkthrough",
+  "task": "Explain one project clearly to a technical interviewer",
+  "minutes": 5,
+  "persona": {
+    "name": "Vikram",
+    "role": "technical interviewer who has read the user's resume"
+  },
+  "scenario": "The user is in a technical round and has listed a college project on their resume. Vikram wants to know what the project actually did, what the user personally built, and what went wrong along the way. He asks short follow-up questions when the answer is vague.",
+  "openingLine": "I see a project on your resume about a booking app. Tell me what problem it solved.",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Explain the problem your project solved",
+      "starterPhrases": [
+        "The problem we were solving was ...",
+        "Before this, people had to ..., which was slow because ..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Explain your own part in it",
+      "starterPhrases": [
+        "I was responsible for ...",
+        "My part was the ..., and my teammate handled ..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Describe one challenge and how you solved it",
+      "starterPhrases": [
+        "The hardest part was ... because ...",
+        "We fixed it by ... after trying ..."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+# Deviations from the Phase 1 plan
+
+Plan of record: **CareerMonke Speaking Coach: Phase 1 Implementation Plan, version 2** (Dec 29, 2026).
+Version 1 was replaced before any code was written. Each entry below is a place where the code, the
+schema or a build decision does not follow the plan text, with the reason. Anything not listed here
+follows the plan as written.
+
+## 1. Sign-in: no allowlist (2026-12-29)
+
+- **v1** checked the email domain (`ALLOWED_EMAIL_DOMAIN`) in the middleware and in the token endpoint.
+- **A same-day amendment** replaced that with `ALLOWED_EMAILS`, an exact address list, because the whole
+  team is on Gmail: a domain check with `gmail.com` would admit every Gmail address in the world.
+- **v2 removed the gate entirely** (section 1, section 2.1, section 8.1 step 1): any Google account may
+  sign in. v2's reason is stronger than the allowlist's, and it is why no allowlist code exists in this
+  repo: with only `openid`, `userinfo.email` and `userinfo.profile` scopes, users skip the test-user
+  list, skip the unverified-app warning, and are not signed out after 7 days, even while the app is in
+  Testing. Adding any other scope removes all three, so no other scope is requested.
+
+Nothing in the code reads `ALLOWED_EMAILS` or `ALLOWED_EMAIL_DOMAIN`. If you find either name anywhere,
+it is a leftover and should be deleted.
+
+## 2. TypeScript pinned to 6.0.3, not the 7.1.2 that npm calls latest (2026-12-29)
+
+`eslint-config-next@16.5.3` declares `typescript >=4.8.4 <6.1.0`. Installing 7.x puts lint outside the
+range its own config was built for, and the failure would show up as a lint error somebody would blame
+on the linter. Do not "upgrade" this without checking that peer range first.
+
+## 3. Realtime transcription: `languages: ["en"]`, not `language: "en"` (plan 8.1)
+
+The plan sends `transcription: { model: "gpt-transcribe", language: "en" }`. OpenAI's Realtime reference
+says of `language`: "For `gpt-transcribe` and `gpt-live-transcribe`, use `languages` instead. Do not send
+both fields." Use `languages: ["en"]`.
+Source: https://developers.openai.com/api/reference/resources/realtime/subresources/client_secrets/methods/create
+
+`gpt-transcribe` stays, for the reason the plan does not state: `gpt-live-transcribe` requires turn
+detection to be null in a transcription session, and this app needs `semantic_vad`. Task D1 must confirm
+that user transcripts actually arrive with `semantic_vad` on.
+
+## 4. The `OpenAI-Safety-Identifier` header is not sent (plan 8.1)
+
+The plan sends it as a request header. The client_secrets reference documents no such header and no
+safety field on the session; the safety guidance documents a `safety_identifier` request *parameter* on
+other endpoints. A guessed header on an auth-adjacent request is the kind of thing that works in testing
+and breaks in production, so it is left out. If a documented parameter for this endpoint is confirmed
+later, add it then.
+Source: https://developers.openai.com/api/docs/guides/safety-best-practices
+
+## 5. `expires_after.seconds` is 300, not 60 (plan 8.1)
+
+The browser only receives the secret after the microphone permission is granted, and a user who
+hesitates over that prompt will blow 60 seconds and get a 401 on the SDP POST. The API accepts 10 to 7200
+seconds; 300 keeps the secret short-lived without racing the permission prompt.
+
+## 6. `reports.report_model` is nullable, with a check (plan section 5)
+
+The plan makes it `text not null`. A report that failed before a model was chosen has no model, and
+writing a model name into that row would put a model on work it never did. The migration makes the
+column nullable and adds
+`check (status <> 'ready' or report_model is not null)`: a ready report always names its model, a failed
+one does not have to.
+
+## 7. `like` is not a filler (plan 9.3)
+
+The plan counts `like` only when it follows a comma or starts a clause, and otherwise says to leave it
+out. A rule with an "or leave it out" clause cannot be unit-tested and two agents will implement it
+differently. The filler list is the whole set and `like` is not in it.
+
+## 8. A third track, `service`, and the angry-customer scene moved into it (plan section 6)
+
+The plan gives `interview_angry_customer` the `interview` track, so it would appear under Interview and
+default to the Strict style, which is wrong for a customer-service role-play. `Track` is now
+`"interview" | "office" | "service"`, the scene file is `service_angry_customer.json`, and the list order
+is interview, office, service.
+
+## 9. T0's done-when is narrower than the plan says (plan section 12)
+
+The plan's T0 says "a Google account that is not yours and not on any test list can sign in", which needs
+a Supabase project and a Google OAuth client - console steps only the owner can do. T0 as built is:
+the app deploys and renders with an empty env file, and CI runs lint, typecheck, test and build. Sign-in
+moves to B1, whose done-when should read "including an account that is not the developer's".
+
+## 10. Decisions carried by tasks that are not built yet
+
+These are plan amendments agreed with the owner on 2026-12-29. They need no code in T0, and are recorded
+here so the agents that do build them do not each decide differently:
+
+- **Interruption (plan 8.2, task A3):** the plan says the client does not need to handle interruption.
+  The conversations guide says the transcript and audio `done` events can arrive on an interrupted
+  response and that neither means local playback finished. A3 stops local playback on interruption and
+  proves it with checklist item 3.
+- **Metrics in the report prompt (plan 10.2, task B5):** `buildReportInput` takes metrics but the prompt
+  template never includes them. Pace and filler counts go into the template; a coach that judges fluency
+  without the numbers we already computed is guessing.
+- **Endpoint tests (plan 13.1, tasks A1 and B5):** mock the Supabase and OpenAI clients. No test reaches
+  the network.
+- **`.int()` on the report scores (plan 10.2, task B5):** kept. If structured outputs rejects the JSON
+  schema `integer`, dropping `.int()` and clamping in code is the fix; the clamping is required anyway.

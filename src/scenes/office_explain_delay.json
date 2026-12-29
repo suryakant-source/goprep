@@ -1,0 +1,39 @@
+{
+  "id": "office_explain_delay",
+  "track": "office",
+  "title": "Explain a Delay",
+  "task": "Tell your project manager a task is late, without sounding like an excuse",
+  "minutes": 4,
+  "persona": {
+    "name": "Priya",
+    "role": "project manager running a weekly status call"
+  },
+  "scenario": "The user's task was due on Friday and is not done. Priya is on a status call with the client tomorrow morning and needs a clear picture. She is calm but does not accept vague answers.",
+  "openingLine": "Hi. I saw the task is still marked in progress. Where are we with it?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Say the task is delayed and why",
+      "starterPhrases": [
+        "The task is running late because ...",
+        "I haven't finished it yet. The reason is ..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Give a new date",
+      "starterPhrases": [
+        "I can have it ready by ...",
+        "Realistically, I need until ... to finish it."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Say what you need or what you'll change",
+      "starterPhrases": [
+        "To keep this from happening again, I'll ...",
+        "I need ... from the ... team to close it."
+      ]
+    }
+  ]
+}

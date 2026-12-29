@@ -1,0 +1,39 @@
+{
+  "id": "interview_hr_round",
+  "track": "interview",
+  "title": "HR Round",
+  "task": "Handle the usual HR questions about motivation, strengths and pressure",
+  "minutes": 5,
+  "persona": {
+    "name": "Meera",
+    "role": "HR manager at a mid-size company"
+  },
+  "scenario": "This is the final HR round after the technical rounds went well. The user is one of three shortlisted candidates. Meera is friendly but takes notes, and she wants specific examples rather than general statements.",
+  "openingLine": "Hello, I'm Meera from HR. Congratulations on clearing the technical rounds. So, why do you want to join us?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Say why you want to join this company",
+      "starterPhrases": [
+        "I want to join because the work you do in ... matches ...",
+        "What attracted me was ..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Name one strength with a real example",
+      "starterPhrases": [
+        "One strength of mine is ... For example, ...",
+        "People tell me I'm good at ... Last month, I ..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Describe how you handled pressure once",
+      "starterPhrases": [
+        "There was a week when ... and I ...",
+        "What I did was to ... first, and then ..."
+      ]
+    }
+  ]
+}

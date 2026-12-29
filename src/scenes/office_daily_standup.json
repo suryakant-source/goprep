@@ -1,0 +1,27 @@
+{
+  "id": "office_daily_standup",
+  "track": "office",
+  "title": "Daily Standup",
+  "task": "Give your daily update to your team lead",
+  "minutes": 3,
+  "persona": { "name": "Arjun", "role": "team lead of a software team in Bengaluru" },
+  "scenario": "It is the 10 am daily standup on a video call. The user is a junior developer working on the login page of a mobile app. Arjun runs the standup and asks short follow-up questions.",
+  "openingLine": "Morning! Let's start with you. What did you finish yesterday?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Say what you finished yesterday",
+      "starterPhrases": ["Yesterday I finished ...", "I completed the ... and pushed it for review."]
+    },
+    {
+      "id": "g2",
+      "text": "Say what you will work on today",
+      "starterPhrases": ["Today I'm going to work on ...", "My focus today is ..."]
+    },
+    {
+      "id": "g3",
+      "text": "Mention one blocker",
+      "starterPhrases": ["I'm blocked on ... because ...", "I need help with ..."]
+    }
+  ]
+}
