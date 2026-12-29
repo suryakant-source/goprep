@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import {
   callReducer,
@@ -42,6 +43,7 @@ function mmss(totalSeconds: number): string {
 }
 
 export function CallClient({ scene, tutorStyle }: { scene: Scene; tutorStyle: TutorStyle }) {
+  const router = useRouter();
   const [snapshot, dispatch] = useReducer(callReducer, INITIAL_CALL);
   const [captions, setCaptions] = useState<{ id: string; who: string; text: string }[]>([]);
   const [secondsLeft, setSecondsLeft] = useState(scene.minutes * 60);
@@ -108,7 +110,7 @@ export function CallClient({ scene, tutorStyle }: { scene: Scene; tutorStyle: Tu
 
         if (response.status === 404) {
           setNotice(
-            "Your practice is finished, but saving the report is not wired up yet. " +
+            "Your practice is finished, but the report could not be saved. " +
               "The transcript from this call stays in this tab until you close it.",
           );
           return;
@@ -118,6 +120,9 @@ export function CallClient({ scene, tutorStyle }: { scene: Scene; tutorStyle: Tu
           return;
         }
         dispatch({ type: "SAVED" });
+        // Straight to the report: the feedback is the product, and a screen that
+        // says "saved" and stops is a dead end.
+        router.push(`/reports/${callId}`);
       } catch {
         setNotice("The call could not be saved. Check your connection and try again.");
       }
@@ -291,7 +296,7 @@ export function CallClient({ scene, tutorStyle }: { scene: Scene; tutorStyle: Tu
           {snapshot.state === "live" && "Listening. Talk normally."}
           {snapshot.state === "wrapping_up" && "Winding down - finish your thought."}
           {snapshot.state === "connection_lost" && "We lost the connection. Your transcript is kept."}
-          {snapshot.state === "saving" && "Saving your practice..."}
+          {snapshot.state === "saving" && "Saving the call and writing your report - usually a few seconds."}
           {snapshot.state === "done" && "Saved."}
           {snapshot.state === "error" && "The call stopped."}
         </p>

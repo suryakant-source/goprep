@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { defaultStyleFor, groupScenes } from "@/lib/scenes/grouping";
 import { listScenes } from "@/lib/scenes";
 import { SceneCard } from "./SceneCard";
@@ -7,7 +8,12 @@ export default function ScenesPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-10">
-      <h1 className="text-2xl font-semibold text-neutral-900">Practice scenes</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold text-neutral-900">Practice scenes</h1>
+        <Link href="/history" className="text-sm text-neutral-600 underline">
+          Your calls
+        </Link>
+      </div>
       <p className="mt-1 text-sm text-neutral-600">
         Pick a scene, choose how strict the AI should be, and start talking.
       </p>
