@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { MissingEnvError, optionalEnv, requireEnv } from "@/lib/env";
+import { supabasePublicEnv } from "@/lib/supabase/env";
 
 const touched: string[] = [];
 
@@ -51,5 +52,23 @@ describe("optionalEnv", () => {
     expect(optionalEnv("TEST_OPTIONAL", "fallback")).toBe("fallback");
     setEnv("TEST_OPTIONAL", "");
     expect(optionalEnv("TEST_OPTIONAL", "fallback")).toBe("fallback");
+  });
+});
+
+describe("supabasePublicEnv", () => {
+  it("names the exact variable when one is missing", () => {
+    setEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    setEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", undefined);
+    expect(() => supabasePublicEnv()).toThrow(MissingEnvError);
+    expect(() => supabasePublicEnv()).toThrow(/NEXT_PUBLIC_SUPABASE_ANON_KEY/);
+  });
+
+  it("returns both values, trimmed", () => {
+    setEnv("NEXT_PUBLIC_SUPABASE_URL", " https://example.supabase.co ");
+    setEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", " anon ");
+    expect(supabasePublicEnv()).toEqual({
+      url: "https://example.supabase.co",
+      anonKey: "anon",
+    });
   });
 });
