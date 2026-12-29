@@ -19,6 +19,12 @@ import { CompleteCallRequestSchema } from "@/shared/schemas";
 export async function POST(request: NextRequest, context: { params: Promise<{ callId: string }> }) {
   const { callId } = await context.params;
 
+  // A malformed id is a not-found, not a database error: a client that sends
+  // garbage should get 404 rather than a 500 that reads like our fault.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(callId)) {
+    return NextResponse.json({ message: "No such call." }, { status: 404 });
+  }
+
   const parsed = CompleteCallRequestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ message: "Bad request." }, { status: 400 });
