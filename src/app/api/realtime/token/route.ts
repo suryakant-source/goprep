@@ -36,6 +36,23 @@ async function createProviderSession(input: {
   tutorStyle: TutorStyle;
   model: string;
 }): Promise<ProviderSession> {
+  try {
+    return await createProviderSessionUnlogged(input);
+  } catch (error) {
+    // The caller turns this into "the voice service did not answer", which is the
+    // right thing to tell a person and the wrong thing to leave in the logs: the
+    // difference between a bad key, a busy model and a rejected request is only
+    // visible in the message underneath.
+    console.error("provider session failed", error instanceof Error ? error.message : error);
+    throw error;
+  }
+}
+
+async function createProviderSessionUnlogged(input: {
+  sceneId: string;
+  tutorStyle: TutorStyle;
+  model: string;
+}): Promise<ProviderSession> {
   const provider = readRealtimeProvider();
   if (provider !== "gemini") {
     // Only the Gemini track is wired; the interface exists so the other one is a
