@@ -15,6 +15,31 @@ export const dynamic = "force-dynamic";
  * A call with no report yet says so rather than showing an empty row: "still being
  * written" and "failed" are different things to the person reading it.
  */
+
+/**
+ * What to say under a call that has no summary to show.
+ *
+ * The failure this replaces: every call without a report said "still being
+ * written", including calls from twenty minutes earlier that had been swept as
+ * abandoned. That reads as an app that is stuck, and it is not true. Four states,
+ * four sentences, and none of them promise something that will not arrive.
+ */
+function historyLine(
+  report: { status: string; report: unknown } | undefined,
+  callStatus: string,
+): string {
+  if (report) {
+    if (report.status === "ready") {
+      const summary = (report.report as { report?: { summary?: string } } | null)?.report?.summary ?? "";
+      return summary || "Report ready.";
+    }
+    return "No report for this call - it was too short or could not be written.";
+  }
+  if (callStatus === "started") return "This call has not finished.";
+  if (callStatus === "failed") return "This call ended before it finished, so there is no report.";
+  return "No report was written for this call.";
+}
+
 export default async function HistoryPage() {
   const supabase = await createSupabaseServerClient();
   const {
@@ -73,13 +98,7 @@ export default async function HistoryPage() {
                     </p>
                   </div>
                   <p className="mt-1 text-xs text-neutral-600">
-                    {report
-                      ? report.status === "ready"
-                        ? summary || "Report ready."
-                        : "No report for this call."
-                      : call.status === "started"
-                        ? "This call has not finished."
-                        : "The report is still being written."}
+                    {historyLine(report, call.status as string)}
                   </p>
                 </Link>
               </li>
