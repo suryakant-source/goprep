@@ -176,3 +176,34 @@ describe("unknown events", () => {
     expect(assembler.toTranscript()).toHaveLength(1);
   });
 });
+
+describe("Gemini serverContent turns", () => {
+  it("records the user and the coach from one turn", () => {
+    const assembler = new TranscriptAssembler();
+    assembler.handleEvent({ type: "serverContent", inputTranscription: { text: "Hello, I am Suryakant", finished: true } });
+    assembler.handleEvent({ type: "serverContent", outputTranscription: { text: "Thanks for coming in.", finished: true } });
+    assembler.handleEvent({ type: "serverContent", turnComplete: true });
+
+    const turns = assembler.toTranscript();
+    expect(turns).toHaveLength(2);
+    expect(turns[0]).toMatchObject({ speaker: "user", text: "Hello, I am Suryakant" });
+    expect(turns[1]).toMatchObject({ speaker: "ai", text: "Thanks for coming in." });
+  });
+
+  it("joins chunks inside one turn and starts a new turn after turnComplete", () => {
+    const assembler = new TranscriptAssembler();
+    assembler.handleEvent({ type: "serverContent", inputTranscription: { text: "I finished", finished: false } });
+    assembler.handleEvent({ type: "serverContent", inputTranscription: { text: "the login page", finished: true } });
+    assembler.handleEvent({ type: "serverContent", turnComplete: true });
+    assembler.handleEvent({ type: "serverContent", inputTranscription: { text: "Today I will test it", finished: true } });
+
+    const turns = assembler.toTranscript();
+    expect(turns.map((turn) => turn.text)).toEqual(["I finished the login page", "Today I will test it"]);
+  });
+
+  it("ignores an empty transcription rather than creating a blank turn", () => {
+    const assembler = new TranscriptAssembler();
+    assembler.handleEvent({ type: "serverContent", inputTranscription: { text: "   ", finished: true } });
+    expect(assembler.toTranscript()).toHaveLength(0);
+  });
+});
