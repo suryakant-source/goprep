@@ -1,0 +1,130 @@
+import { requireEnv } from "@/lib/env";
+import { computeMetrics, type Metrics } from "@/lib/metrics";
+import { buildReportInput, REPORT_SYSTEM_PROMPT } from "@/lib/report/buildReportInput";
+import { postProcess, type ProcessedReport } from "@/lib/report/postProcess";
+import { readReportModel, readReportProvider, reportApiKeyVariable } from "@/lib/report/provider";
+import { CallReportSchema } from "@/shared/schemas";
+import type { Scene, TranscriptTurn } from "@/shared/types";
+
+/**
+ * Writing the report (plan 10.2), against whichever provider REPORT_PROVIDER names.
+ *
+ * Gemini is the default for the pilot because it is the same key as the call. The
+ * provider is a module boundary rather than an assumption: the prompt, the metrics
+ * and the post-processing are provider-neutral, so moving this to Claude is a
+ * branch here and a variable, not a rewrite of the product.
+ *
+ * Two rules the code enforces rather than trusting the model with:
+ * - the numbers in the prompt are ours, measured from the transcript, and the model
+ *   is told not to estimate its own;
+ * - every "fix" it returns is checked against what the user actually said, and a
+ *   quote that is not in the transcript is dropped. A report that invents a quote is
+ *   worse than a short report.
+ */
+
+export class ReportFailedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ReportFailedError";
+  }
+}
+
+const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
+const REQUEST_TIMEOUT_MS = 45_000;
+
+export interface GeneratedReport {
+  processed: ProcessedReport;
+  metrics: Metrics;
+  model: string;
+  stars: number;
+}
+
+export async function generateReport(scene: Scene, transcript: TranscriptTurn[], userSpeakingMs: number): Promise<GeneratedReport> {
+  const provider = readReportProvider();
+  const model = readReportModel(provider);
+  const metrics = computeMetrics(transcript, userSpeakingMs);
+  const input = buildReportInput(scene, transcript, metrics);
+
+  const raw = provider === "gemini" ? await callGemini(model, input) : await callAnthropic(model, input);
+
+  const parsed = CallReportSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new ReportFailedError("The report did not come back in the expected shape.");
+  }
+
+  const processed = postProcess(parsed.data, scene.goals, transcript);
+  const stars = parsed.data.goals.filter((goal) => goal.met).length;
+
+  return { processed, metrics, model, stars };
+}
+
+async function callGemini(model: string, input: string): Promise<unknown> {
+  const key = requireEnv(reportApiKeyVariable("gemini"));
+  const response = await fetch(`${GEMINI_BASE}/${encodeURIComponent(model)}:generateContent`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: REPORT_SYSTEM_PROMPT }] },
+      contents: [{ role: "user", parts: [{ text: input }] }],
+      generation_config: { response_mime_type: "application/json", temperature: 0.4 },
+    }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    throw new ReportFailedError(`The report model answered ${response.status}.`);
+  }
+
+  const body = (await response.json()) as {
+    candidates?: { content?: { parts?: { text?: string }[] } }[];
+  };
+  const text = body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("") ?? "";
+  if (text.trim() === "") throw new ReportFailedError("The report model returned nothing.");
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new ReportFailedError("The report model returned something that is not JSON.");
+  }
+}
+
+async function callAnthropic(model: string, input: string): Promise<unknown> {
+  const key = requireEnv(reportApiKeyVariable("anthropic"));
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": key,
+      "anthropic-version": "2023-06-01",
+    },
+    body: JSON.stringify({
+      model,
+      max_tokens: 2000,
+      system: REPORT_SYSTEM_PROMPT,
+      messages: [{ role: "user", content: input }],
+    }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    throw new ReportFailedError(`The report model answered ${response.status}.`);
+  }
+
+  const body = (await response.json()) as { content?: { type: string; text?: string }[] };
+  const text = body.content?.filter((part) => part.type === "text").map((part) => part.text ?? "").join("") ?? "";
+  const cleaned = text.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+  if (cleaned === "") throw new ReportFailedError("The report model returned nothing.");
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    throw new ReportFailedError("The report model returned something that is not JSON.");
+  }
+}
+
+/** Plan 10.1 step 4: fewer than two user turns is not a call worth reporting on. */
+export function tooShortToReport(transcript: TranscriptTurn[]): boolean {
+  return transcript.filter((turn) => turn.speaker === "user" && turn.text.trim() !== "").length < 2;
+}
+
+export const TOO_SHORT_MESSAGE = "Call too short for a report";
