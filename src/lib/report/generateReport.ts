@@ -45,7 +45,7 @@ export async function generateReport(scene: Scene, transcript: TranscriptTurn[],
   const metrics = computeMetrics(transcript, userSpeakingMs);
   const input = buildReportInput(scene, transcript, metrics);
 
-  const raw = provider === "gemini" ? await callGemini(model, input) : await callAnthropic(model, input);
+  const { raw, usedModel } = await callWithFallback(provider, model, input);
 
   const parsed = CallReportSchema.safeParse(raw);
   if (!parsed.success) {
@@ -55,8 +55,38 @@ export async function generateReport(scene: Scene, transcript: TranscriptTurn[],
   const processed = postProcess(parsed.data, scene.goals, transcript);
   const stars = parsed.data.goals.filter((goal) => goal.met).length;
 
-  return { processed, metrics, model, stars };
+  return { processed, metrics, model: usedModel, stars };
 }
+
+/**
+ * Models go unavailable, and a 503 from a busy model is not a reason to hand
+ * someone an empty report. The first model that answers wins and its name is what
+ * gets stored, so a report never claims a model that did not write it.
+ *
+ * Tonight this was not theoretical: every `gemini-3.x-flash` answered 503 "high
+ * demand" while the lite models answered normally.
+ */
+async function callWithFallback(
+  provider: "gemini" | "anthropic",
+  primary: string,
+  input: string,
+): Promise<{ raw: unknown; usedModel: string }> {
+  const candidates = provider === "gemini" ? [primary, REPORT_FALLBACK_MODEL] : [primary];
+  let lastError: unknown = null;
+
+  for (const model of candidates) {
+    try {
+      const raw = provider === "gemini" ? await callGemini(model, input) : await callAnthropic(model, input);
+      return { raw, usedModel: model };
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new ReportFailedError("The report could not be written.");
+}
+
+export const REPORT_FALLBACK_MODEL = "gemini-3.1-flash-lite";
 
 async function callGemini(model: string, input: string): Promise<unknown> {
   const key = requireEnv(reportApiKeyVariable("gemini"));
