@@ -12,6 +12,7 @@ import {
 import { connectToGemini, openMicrophone, teardownCall } from "@/lib/realtime/connect";
 import { TranscriptAssembler, type RealtimeServerEvent } from "@/lib/realtime/transcript";
 import { readTokenResponse } from "@/lib/realtime/tokenResponse";
+import { AUDIO_CONSENT_CHECKBOX_LABEL, AUDIO_CONSENT_TEXT } from "@/shared/consent";
 import type { CompleteCallRequest, Scene, TokenResponse, TutorStyle } from "@/shared/types";
 
 /**
@@ -42,13 +43,22 @@ function mmss(totalSeconds: number): string {
   return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
-export function CallClient({ scene, tutorStyle }: { scene: Scene; tutorStyle: TutorStyle }) {
+export function CallClient({
+  scene,
+  tutorStyle,
+  consentAccepted,
+}: {
+  scene: Scene;
+  tutorStyle: TutorStyle;
+  consentAccepted: boolean;
+}) {
   const router = useRouter();
   const [snapshot, dispatch] = useReducer(callReducer, INITIAL_CALL);
   const [captions, setCaptions] = useState<{ id: string; who: string; text: string }[]>([]);
   const [secondsLeft, setSecondsLeft] = useState(scene.minutes * 60);
   const [notice, setNotice] = useState<string | null>(null);
   const [hintIndex, setHintIndex] = useState<number | null>(null);
+  const [consent, setConsent] = useState(consentAccepted);
 
   const sessionRef = useRef<LiveSession | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -134,6 +144,26 @@ export function CallClient({ scene, tutorStyle }: { scene: Scene; tutorStyle: Tu
 
   const start = useCallback(async () => {
     setNotice(null);
+
+    if (!consent) {
+      setNotice("Tick the box about your voice before starting.");
+      return;
+    }
+
+    // Record the acceptance before the call: the server refuses to mint a token
+    // without it, so this is the write that unlocks the call rather than a formality.
+    if (!consentAccepted) {
+      try {
+        const response = await fetch("/api/consent", { method: "POST" });
+        if (!response.ok) {
+          setNotice("Your agreement could not be saved, so the call cannot start yet. Try again.");
+          return;
+        }
+      } catch {
+        setNotice("Your agreement could not be saved, so the call cannot start yet. Check your connection.");
+        return;
+      }
+    }
     dispatch({ type: "START" });
     assemblerRef.current = new TranscriptAssembler();
 
@@ -200,7 +230,7 @@ export function CallClient({ scene, tutorStyle }: { scene: Scene; tutorStyle: Tu
       hangUp();
       dispatch({ type: "FAILED" });
     }
-  }, [hangUp, refreshCaptions, scene.id, tutorStyle]);
+  }, [consent, consentAccepted, hangUp, refreshCaptions, scene.id, tutorStyle]);
 
   const endCall = useCallback(() => {
     hangUp();
@@ -350,12 +380,29 @@ export function CallClient({ scene, tutorStyle }: { scene: Scene; tutorStyle: Tu
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{notice}</p>
       ) : null}
 
+      {!consentAccepted && snapshot.state === "idle" ? (
+        <section className="mt-6 rounded-xl border border-neutral-200 p-4">
+          <h2 className="text-sm font-semibold text-neutral-900">Before you start</h2>
+          <p className="mt-2 text-sm text-neutral-700">{AUDIO_CONSENT_TEXT}</p>
+          <label className="mt-3 flex items-start gap-2 text-sm text-neutral-800">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(event) => setConsent(event.target.checked)}
+              className="mt-0.5"
+            />
+            <span>{AUDIO_CONSENT_CHECKBOX_LABEL}</span>
+          </label>
+        </section>
+      ) : null}
+
       <footer className="mt-6 flex flex-wrap items-center gap-3">
         {snapshot.state === "idle" ? (
           <button
             type="button"
             onClick={() => void start()}
-            className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
+            disabled={!consent}
+            className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
             Start the call
           </button>

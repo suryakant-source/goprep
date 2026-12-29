@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { getScene } from "@/lib/scenes";
 import { defaultStyleFor } from "@/lib/scenes/grouping";
 import type { TutorStyle } from "@/shared/types";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { hasAcceptedConsent } from "@/shared/consent";
 import { CallClient } from "./CallClient";
 
 /**
@@ -27,5 +29,21 @@ export default async function CallPage({
   const tutorStyle: TutorStyle =
     style === "kind" || style === "strict" ? style : defaultStyleFor(scene.track);
 
-  return <CallClient scene={scene} tutorStyle={tutorStyle} />;
+  // The call page needs to know whether this person has already accepted the audio
+  // notice, so the checkbox is not shown again to someone who has.
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data: profile } = user
+    ? await supabase.from("profiles").select("notice_accepted_at").eq("user_id", user.id).maybeSingle()
+    : { data: null };
+
+  return (
+    <CallClient
+      scene={scene}
+      tutorStyle={tutorStyle}
+      consentAccepted={hasAcceptedConsent(profile?.notice_accepted_at ?? null)}
+    />
+  );
 }

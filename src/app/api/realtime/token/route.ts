@@ -103,6 +103,21 @@ export async function POST(request: NextRequest) {
   const {
     data: { user: currentUser },
   } = await supabase.auth.getUser();
+
+  // The audio notice is a precondition, not a decoration: no acceptance, no call.
+  if (currentUser) {
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("notice_accepted_at")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+    if (!profile?.notice_accepted_at) {
+      return NextResponse.json(
+        { message: "Accept the notice about your voice before starting a call." },
+        { status: 403 },
+      );
+    }
+  }
   if (currentUser) {
     await admin
       .from("calls")
