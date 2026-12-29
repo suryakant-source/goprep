@@ -102,10 +102,29 @@ here so the agents that do build them do not each decide differently:
 - **`.int()` on the report scores (plan 10.2, task B5):** kept. If structured outputs rejects the JSON
   schema `integer`, dropping `.int()` and clamping in code is the fix; the clamping is required anyway.
 
-## 11. A `Bus error` from `npm test` is a corrupt `node_modules`, not a version problem (2026-12-29)
+## 11. A `Bus error` from `npm test`, and the hollow lock entries behind CI's first red run (2026-12-29)
 
 An `npm install` killed mid-write left a half-written `node_modules` and an empty `version` entry in the
 lock metadata. The symptom was `vitest` dying with `Bus error` before running a single test, which reads
-exactly like an incompatible vite or vitest. It is not. A clean reinstall fixed it and no version was
-changed. If you see `Bus error` again, delete `node_modules` and `node_modules/.package-lock.json` and
-reinstall before you touch `package.json`.
+exactly like an incompatible vite or vitest. It is not. A clean reinstall fixed that and no version was
+changed.
+
+One layer deeper, the same killed install left twenty entries in `package-lock.json` -
+`node_modules/unrs-resolver/node_modules/@unrs/resolver-binding-*` - whose whole content is
+`{"dev": true, "optional": true}`, with no `version` and no `resolved`. `npm ci` reads every entry's
+version, gets an empty string, and aborts with `npm error Invalid Version:`; `npm install` never reads
+them and reports success. That is how the first CI run died at `Install Dependencies` on all four jobs
+while every local run passed on a tree that no longer matched the committed lock.
+
+Regenerating does not fix it: `rm -rf node_modules package-lock.json && npm install` produced exactly the
+same twenty entries. They are redundant - `unrs-resolver` declares the same bindings as
+optionalDependencies, and the linux-x64 binding this project needs is already at the top level with a
+real version - so the lock is kept with those twenty nested entries removed, and the tree is verified the
+way CI verifies it: a fresh clone, `npm ci`, then lint, typecheck, test and build. If the lock is ever
+regenerated, check it before pushing:
+
+```
+jq -r '.packages | to_entries[] | select((.value.version // "") == "") | .key' package-lock.json
+```
+
+If you see `Bus error` again, delete `node_modules` and reinstall before you touch `package.json`.
