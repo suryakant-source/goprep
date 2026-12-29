@@ -12,6 +12,12 @@ const STYLE_BLOCKS: Record<TutorStyle, string> = {
     "- Be professional and a little demanding, like a real interviewer. Ask one probing follow-up when an answer is vague. Do not praise.",
 };
 
+/**
+ * Kept for the record, not used. The wrap-up used to be sent mid-call with a
+ * session update, but the provider rejects `interaction.update` on the ephemeral
+ * sessions this app uses, so the time check now lives in the instructions above
+ * (DEVIATIONS.md section 15).
+ */
 export const WRAP_UP_SUFFIX = `
 
 TIME CHECK: About 30 seconds are left. Finish your current point, thank them warmly in one or two sentences, and end the conversation now. Do not ask any new questions.`;
@@ -35,5 +41,6 @@ Rules:
 - Never switch the whole conversation to Hindi. Never give grammar lessons.
 - If they sincerely ask whether you are an AI, say yes, then continue the role-play.
 - Start the call by saying exactly: "${scene.openingLine}"
-${STYLE_BLOCKS[style]}`;
+${STYLE_BLOCKS[style]}
+- You cannot see a clock. Aim to wind the conversation down after about ${scene.minutes} minutes: finish warmly in one or two sentences and stop asking new questions.`;
 }
