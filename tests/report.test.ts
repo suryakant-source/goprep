@@ -246,3 +246,32 @@ describe("fixture transcript end to end", () => {
     expect(processed.report.scores.fluency).toBe(3);
   });
 });
+
+describe("report provider", () => {
+  it("defaults to Gemini, so one key covers the pilot", async () => {
+    const { DEFAULT_REPORT_PROVIDER, readReportProvider } = await import("@/lib/report/provider");
+    delete process.env.REPORT_PROVIDER;
+    expect(DEFAULT_REPORT_PROVIDER).toBe("gemini");
+    expect(readReportProvider()).toBe("gemini");
+  });
+
+  it("switches to Anthropic from the environment and back to the default for anything else", async () => {
+    const { readReportProvider } = await import("@/lib/report/provider");
+    process.env.REPORT_PROVIDER = "anthropic";
+    expect(readReportProvider()).toBe("anthropic");
+    process.env.REPORT_PROVIDER = "nonsense";
+    expect(readReportProvider()).toBe("gemini");
+    delete process.env.REPORT_PROVIDER;
+  });
+
+  it("names the key each provider needs and defaults each to its own model", async () => {
+    const { DEFAULT_REPORT_MODEL, readReportModel, reportApiKeyVariable } = await import(
+      "@/lib/report/provider"
+    );
+    expect(reportApiKeyVariable("gemini")).toBe("GOOGLE_AI_STUDIO_API_KEY");
+    expect(reportApiKeyVariable("anthropic")).toBe("ANTHROPIC_API_KEY");
+    delete process.env.REPORT_MODEL;
+    expect(readReportModel("gemini")).toBe(DEFAULT_REPORT_MODEL.gemini);
+    expect(readReportModel("anthropic")).toBe(DEFAULT_REPORT_MODEL.anthropic);
+  });
+});
