@@ -8,9 +8,12 @@
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "speaking-coach" }],
   "observability": { "enabled": true },
   "vars": {
+    "REALTIME_PROVIDER": "gemini",
+    "REALTIME_MODEL": "gemini-live-1",
+    "REPORT_PROVIDER": "gemini",
+    "REPORT_MODEL": "gemini-3.8-flash",
+    "MAX_CONCURRENT_CALLS": "5",
     "MAX_CALLS_PER_USER_PER_DAY": "20",
-    "MAX_CALLS_PER_DAY_ALL_USERS": "200",
-    "REALTIME_MODEL": "gpt-realtime-2.1-mini",
-    "REPORT_MODEL": "claude-opus-5-6"
+    "MAX_CALLS_PER_DAY_ALL_USERS": "200"
   }
 }

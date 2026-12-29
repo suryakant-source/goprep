@@ -32,21 +32,28 @@ Set on the Worker (`wrangler secret put NAME`, or the dashboard). Nothing is com
 
 | Name | What it is for |
 | --- | --- |
-| `OPENAI_API_KEY` | Server only. The realtime token endpoint uses it to mint a short-lived client secret. |
-| `ANTHROPIC_API_KEY` | Server only. Writes the post-call report. |
+| `GOOGLE_AI_STUDIO_API_KEY` | Server only. The realtime token endpoint uses it to create the interaction and mint its token, and the report writer uses the same key. |
+| `OPENAI_API_KEY` | Server only, only when `REALTIME_PROVIDER=openai`. |
+| `ANTHROPIC_API_KEY` | Server only, only when `REPORT_PROVIDER=anthropic`. |
 | `NEXT_PUBLIC_SUPABASE_URL` | The project URL, e.g. `https://<ref>.supabase.co`. Public. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | The project's anon key. Public, and RLS decides what it can read. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only. The only key that writes call and report rows. |
 | `MAX_CALLS_PER_USER_PER_DAY` | Cost guard per person. `0` turns it off. |
 | `MAX_CALLS_PER_DAY_ALL_USERS` | Cost guard for everyone together. `0` turns it off. |
-| `REALTIME_MODEL` | `gpt-realtime-2.1-mini`. |
-| `REPORT_MODEL` | `claude-opus-5-6`, or `claude-opus-5-5` if the Anthropic org cannot meet the 30-day retention the newer model requires. |
+| `REALTIME_PROVIDER` | `gemini` (default) or `openai`. |
+| `REALTIME_MODEL` | `gemini-live-1`. |
+| `REPORT_PROVIDER` | `gemini` (default) or `anthropic`. |
+| `REPORT_MODEL` | `gemini-3.8-flash`. |
+| `MAX_CONCURRENT_CALLS` | Calls allowed at once. `0` turns it off. |
 
 With these unset the app still builds and deploys: every read fails at the point of use with the
 variable's name, and the middleware answers 503 naming the two Supabase variables rather than letting
 requests through unauthenticated.
 
-## Supabase (dashboard, once the project ref is confirmed)
+## Supabase
+
+The project ref is `qttwxyupuqtvomzghzcb` - confirmed from the `service_role` JWT and by DNS, after the ref
+pasted into the URL was found to be missing a character.
 
 **SQL**: paste `supabase/migrations/0001_init.sql` into the SQL Editor and run it.
 
