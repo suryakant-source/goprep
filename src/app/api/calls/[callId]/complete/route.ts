@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { decideClose, type CallRow } from "@/lib/calls/closeCall";
+import { writeReportForCall } from "@/lib/report/writeReport";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { CompleteCallRequestSchema } from "@/shared/schemas";
@@ -23,6 +24,14 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ca
     return NextResponse.json({ message: "Bad request." }, { status: 400 });
   }
 
+  // Plan 10.1 step 2: a turn is capped at 2,000 characters. A transcript is a
+  // practice record, not a document, and an unbounded turn is a way to fill the
+  // table and the prompt with something that is not a conversation.
+  const body = {
+    ...parsed.data,
+    transcript: parsed.data.transcript.map((turn) => ({ ...turn, text: turn.text.slice(0, 2000) })),
+  };
+
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
@@ -34,7 +43,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ca
   const admin = createSupabaseAdminClient();
   const { data: callRow, error: readError } = await admin
     .from("calls")
-    .select("id, user_id, status, started_at")
+    .select("id, user_id, status, started_at, scene_id")
     .eq("id", callId)
     .maybeSingle();
 
@@ -42,10 +51,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ca
     return NextResponse.json({ message: "The call could not be read." }, { status: 500 });
   }
 
+  const existingCall = (callRow as CallRow | null) ?? null;
   const outcome = decideClose({
-    call: (callRow as CallRow | null) ?? null,
+    call: existingCall,
     userId: user.id,
-    body: parsed.data,
+    body,
     now: new Date(),
   });
 
@@ -56,6 +66,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ca
     return NextResponse.json({ message: "That call is not yours." }, { status: 403 });
   }
   if (outcome.kind === "already_closed") {
+    // Idempotent: the call is closed, so the report is not rewritten here. The
+    // retry route exists for a report that failed.
     return NextResponse.json({ status: outcome.status, alreadyClosed: true }, { status: 200 });
   }
 
@@ -64,5 +76,16 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ca
     return NextResponse.json({ message: "The call could not be saved." }, { status: 500 });
   }
 
-  return NextResponse.json({ status: "completed", alreadyClosed: false }, { status: 200 });
+  // Plan 10.1 steps 4-7: the report is written as part of closing the call, so a
+  // person who ends a call gets a report rather than a row waiting for one.
+  const report = await writeReportForCall({
+    admin,
+    callId,
+    userId: user.id,
+    sceneId: (existingCall as CallRow & { scene_id?: string }).scene_id ?? "",
+    transcript: body.transcript,
+    userSpeakingMs: body.userSpeakingMs,
+  });
+
+  return NextResponse.json({ status: "completed", alreadyClosed: false, report }, { status: 200 });
 }
