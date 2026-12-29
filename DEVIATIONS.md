@@ -206,3 +206,20 @@ Default model `gemini-3.8-flash` - a fast text model the free tier covers. The s
 different product from a Claude-written one. The first reports get read by the developer before anyone else
 sees them, and if they read like a list of observations rather than like a coach, that is a finding to act on,
 not a matter of taste.
+
+## 17. RLS is not a grant, and the first call proved it (2026-12-29)
+
+0001 enables row level security on all three tables and adds select-own policies, which is what
+decides *which rows* a person may read. It says nothing about whether a role may touch the table at
+all, and tables created through the Management API's query endpoint do not inherit the grants the
+dashboard's SQL editor adds.
+
+The symptom was a 500 from `/api/realtime/token` with an empty body: `insertCall` throws on any
+error, and the underlying error was PostgREST's `42501 permission denied for table calls` - for the
+**service role**, which bypasses RLS but still needs the privilege. 0002 grants exactly what the app
+uses: read for `authenticated` (RLS narrows it to their own rows), and full access for `service_role`
+because every write happens on the server.
+
+Worth keeping in mind: a migration that passes because a *test* inserts with the service key through
+the same broken path will not catch this. The check that catches it is a real request through the
+deployed Worker.
