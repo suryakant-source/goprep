@@ -59,6 +59,12 @@ column nullable and adds
 `check (status <> 'ready' or report_model is not null)`: a ready report always names its model, a failed
 one does not have to.
 
+The status vocabulary, since two tables use two words that both sound terminal: `calls.status` is
+`started | completed | failed`, and `reports.status` is `ready | failed`. For reports, `ready` is the
+terminal status that means a report exists, so the constraint sits on `ready` - that is the status the
+plan's flow writes at 10.1 step 7. A `failed` report is a row that exists without a usable report, and it
+may have no model.
+
 ## 7. `like` is not a filler (plan 9.3)
 
 The plan counts `like` only when it follows a comma or starts a clause, and otherwise says to leave it
@@ -95,3 +101,11 @@ here so the agents that do build them do not each decide differently:
   the network.
 - **`.int()` on the report scores (plan 10.2, task B5):** kept. If structured outputs rejects the JSON
   schema `integer`, dropping `.int()` and clamping in code is the fix; the clamping is required anyway.
+
+## 11. A `Bus error` from `npm test` is a corrupt `node_modules`, not a version problem (2026-12-29)
+
+An `npm install` killed mid-write left a half-written `node_modules` and an empty `version` entry in the
+lock metadata. The symptom was `vitest` dying with `Bus error` before running a single test, which reads
+exactly like an incompatible vite or vitest. It is not. A clean reinstall fixed it and no version was
+changed. If you see `Bus error` again, delete `node_modules` and `node_modules/.package-lock.json` and
+reinstall before you touch `package.json`.
