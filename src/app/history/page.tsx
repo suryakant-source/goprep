@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getScene } from "@/lib/scenes";
+import { DeleteHistory } from "./DeleteHistory";
 
 // Reads the session on every request, so it cannot be prerendered: at build time
 // there is no environment and no cookies, and a static shell here would be a page
@@ -106,6 +107,8 @@ export default async function HistoryPage() {
           })}
         </ul>
       )}
+
+      {calls && calls.length > 0 ? <DeleteHistory /> : null}
     </main>
   );
 }
