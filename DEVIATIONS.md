@@ -191,3 +191,18 @@ to everyone except the person being coached.
 
 **And the transcript is the source of truth for the report**, not the model's closing remarks: an approximate
 wrap-up means the last thing the coach says is a hint at best.
+
+## 16. The report is Gemini too, for now (2026-12-29)
+
+The plan's report used Anthropic's Claude. For the pilot it is Gemini, so there is one provider, one key and a
+free tier; `REPORT_PROVIDER` keeps Claude possible behind the same interface rather than deleting the path and
+rebuilding it later. `lib/report/provider.ts` is the switch, and the prompt (`buildReportInput`) and the
+post-processing (`postProcess`) stay provider-neutral.
+
+Default model `gemini-3.8-flash` - a fast text model the free tier covers. The stronger Gemini 4 models
+(argon, neon, carbon) are one variable away if the reports read thin.
+
+**Quality caveat, recorded because it is the point of the change:** a Gemini-written coaching report is a
+different product from a Claude-written one. The first reports get read by the developer before anyone else
+sees them, and if they read like a list of observations rather than like a coach, that is a finding to act on,
+not a matter of taste.
