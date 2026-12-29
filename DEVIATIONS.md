@@ -223,3 +223,22 @@ because every write happens on the server.
 Worth keeping in mind: a migration that passes because a *test* inserts with the service key through
 the same broken path will not catch this. The check that catches it is a real request through the
 deployed Worker.
+
+## 18. Notes for the next reader: the delete filter, and the test identities (2026-12-29)
+
+**The delete filter is the only protection.** `DELETE /api/calls` removes reports and
+calls with the service role key, which bypasses RLS entirely. The `.eq("user_id",
+user.id)` in that query is therefore not belt-and-braces, it is the whole of the
+guarantee that one person cannot delete another's history. It is correct today and it
+becomes wrong the moment someone reuses that query shape without the filter - which is
+why it is written down rather than assumed.
+
+**Test identities in the project.** The pilot's Supabase project has accounts created
+while proving the sign-in and delete paths, all of which hold no data:
+
+- `pilot-check@example.com` - used to mint sessions for authenticated requests.
+- `pilot-delete@example.com` - created while testing `DELETE /api/calls`.
+
+They exist in `auth.users` and are deliberately left alone: removing auth users is not
+a tidy-up, and an account with no rows does no harm. If a user count, a report or a
+limit ever makes them visible, that is the moment to remove them, with a reason.
