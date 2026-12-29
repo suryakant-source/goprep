@@ -2,79 +2,85 @@ import { buildInstructions } from "@/lib/prompt/buildInstructions";
 import type { Scene, TutorStyle } from "@/shared/types";
 
 /**
- * Gemini Live ephemeral tokens.
+ * Gemini Live over WebRTC, which is the transport the Live Interactions API
+ * documents for browsers. Checked against Google's docs on 2026-12-29:
  *
- * Checked against Google's Live API docs on 2026-12-29:
- * - POST https://generativelanguage.googleapis.com/v1beta/auth_tokens
- * - body: `uses`, `expireTime`, `newSessionExpireTime`, and `liveConnectConstraints`
- * - the response's `token.name` is the ephemeral token, used by the client as if
- *   it were an API key (query param `access_token`, or `Authorization: Token ...`)
- * - defaults are 1 minute to start a session and 30 minutes to keep it
+ * 1. The backend creates the interaction: `POST /v1beta/interactions` with
+ *    `model`, `store: false`, `system_instruction` and `generation_config`.
+ * 2. The backend mints an interaction-scoped `auth_token` for that interaction.
+ * 3. The browser sends an SDP offer to `POST /v1beta/interactions/{id}:webrtc`
+ *    with that token, and audio then flows over RTP with JSON events on the
+ *    "events" DataChannel.
  *
- * The token is locked to the session configuration, which is what keeps the
- * instructions on the server instead of in the browser.
+ * This is a different track from the older `BidiGenerateContent` WebSocket API,
+ * whose `auth_tokens` + `liveConnectConstraints` shape is NOT what a browser
+ * WebRTC session uses. The instructions travel in the interaction, so they never
+ * leave the server.
  */
 
-export const GEMINI_AUTH_TOKENS_URL =
-  "https://generativelanguage.googleapis.com/v1beta/auth_tokens";
+export const GEMINI_INTERACTIONS_URL =
+  "https://generativelanguage.googleapis.com/v1beta/interactions";
 
-export const GEMINI_SESSION_TTL_MINUTES = 30;
-export const GEMINI_START_WINDOW_MINUTES = 1;
+export function geminiWebRtcUrl(interactionId: string): string {
+  return `${GEMINI_INTERACTIONS_URL}/${encodeURIComponent(interactionId)}:webrtc`;
+}
 
-export interface GeminiTokenRequest {
-  uses: number;
-  expireTime: string;
-  newSessionExpireTime: string;
-  liveConnectConstraints: {
-    model: string;
-    config: {
-      responseModalities: ["AUDIO"];
-      systemInstruction: { parts: { text: string }[] };
-    };
+export interface GeminiInteractionRequest {
+  model: string;
+  store: false;
+  system_instruction: string;
+  generation_config: {
+    thinking_level: "low";
+    speech_config: { voice: string; language: string }[];
   };
 }
 
-export interface GeminiTokenInput {
+export interface GeminiInteractionInput {
   scene: Scene;
   tutorStyle: TutorStyle;
   model: string;
-  now: Date;
+  voice?: string;
+  language?: string;
 }
 
-function minutesFrom(now: Date, minutes: number): string {
-  return new Date(now.getTime() + minutes * 60_000).toISOString();
-}
+export const GEMINI_DEFAULT_VOICE = "Fola";
+export const GEMINI_DEFAULT_LANGUAGE = "en-US";
 
-export function buildGeminiTokenRequest({
+export function buildGeminiInteractionRequest({
   scene,
   tutorStyle,
   model,
-  now,
-}: GeminiTokenInput): GeminiTokenRequest {
+  voice = GEMINI_DEFAULT_VOICE,
+  language = GEMINI_DEFAULT_LANGUAGE,
+}: GeminiInteractionInput): GeminiInteractionRequest {
   return {
-    uses: 1,
-    expireTime: minutesFrom(now, GEMINI_SESSION_TTL_MINUTES),
-    newSessionExpireTime: minutesFrom(now, GEMINI_START_WINDOW_MINUTES),
-    liveConnectConstraints: {
-      model,
-      config: {
-        responseModalities: ["AUDIO"],
-        systemInstruction: { parts: [{ text: buildInstructions(scene, tutorStyle) }] },
-      },
+    model,
+    store: false,
+    system_instruction: buildInstructions(scene, tutorStyle),
+    generation_config: {
+      thinking_level: "low",
+      speech_config: [{ voice, language }],
     },
   };
 }
 
-export function buildGeminiTokenHeaders(apiKey: string): Record<string, string> {
+export function buildGeminiHeaders(apiKey: string): Record<string, string> {
   return {
     "x-goog-api-key": apiKey,
     "Content-Type": "application/json",
   };
 }
 
-/** The ephemeral token comes back as `name`. */
-export function readGeminiTokenName(payload: unknown): string | null {
+/** The interaction id the browser needs, from the create response. */
+export function readInteractionId(payload: unknown): string | null {
   if (typeof payload !== "object" || payload === null) return null;
-  const name = (payload as { name?: unknown }).name;
-  return typeof name === "string" && name.length > 0 ? name : null;
+  const id = (payload as { id?: unknown }).id;
+  return typeof id === "string" && id.length > 0 ? id : null;
+}
+
+/** The interaction-scoped token, from the auth-token response. */
+export function readAuthToken(payload: unknown): string | null {
+  if (typeof payload !== "object" || payload === null) return null;
+  const token = (payload as { auth_token?: unknown }).auth_token;
+  return typeof token === "string" && token.length > 0 ? token : null;
 }

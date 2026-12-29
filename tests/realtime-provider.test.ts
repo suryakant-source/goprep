@@ -7,12 +7,14 @@ import {
   readConcurrencyLimit,
 } from "@/lib/realtime/concurrency";
 import {
-  buildGeminiTokenHeaders,
-  buildGeminiTokenRequest,
-  GEMINI_AUTH_TOKENS_URL,
-  GEMINI_SESSION_TTL_MINUTES,
-  GEMINI_START_WINDOW_MINUTES,
-  readGeminiTokenName,
+  buildGeminiHeaders,
+  buildGeminiInteractionRequest,
+  GEMINI_DEFAULT_LANGUAGE,
+  GEMINI_DEFAULT_VOICE,
+  GEMINI_INTERACTIONS_URL,
+  geminiWebRtcUrl,
+  readAuthToken,
+  readInteractionId,
 } from "@/lib/realtime/gemini";
 import {
   DEFAULT_REALTIME_MODEL,
@@ -22,6 +24,11 @@ import {
   realtimeApiKeyVariable,
 } from "@/lib/realtime/provider";
 import { getScene } from "@/lib/scenes";
+import {
+  AUDIO_CONSENT_CHECKBOX_LABEL,
+  AUDIO_CONSENT_TEXT,
+  hasAcceptedConsent,
+} from "@/shared/consent";
 
 const touched: string[] = [];
 function setEnv(name: string, value: string | undefined) {
@@ -61,51 +68,63 @@ describe("provider selection", () => {
   });
 });
 
-describe("Gemini ephemeral token request", () => {
+describe("Gemini Live over WebRTC", () => {
   const scene = getScene("office_daily_standup");
-  const now = new Date("2026-12-29T10:00:00.000Z");
-  const request = buildGeminiTokenRequest({ scene, tutorStyle: "kind", model: "gemini-live-1", now });
+  const request = buildGeminiInteractionRequest({ scene, tutorStyle: "kind", model: "gemini-live-1" });
 
-  it("posts to the documented endpoint", () => {
-    expect(GEMINI_AUTH_TOKENS_URL).toBe(
-      "https://generativelanguage.googleapis.com/v1beta/auth_tokens",
+  it("creates the interaction on the documented endpoint", () => {
+    expect(GEMINI_INTERACTIONS_URL).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/interactions",
     );
   });
 
-  it("is single-use", () => {
-    expect(request.uses).toBe(1);
-  });
-
-  it("opens a one-minute window to start and keeps the session for thirty", () => {
-    expect(GEMINI_START_WINDOW_MINUTES).toBe(1);
-    expect(GEMINI_SESSION_TTL_MINUTES).toBe(30);
-    expect(request.newSessionExpireTime).toBe("2026-12-29T10:01:00.000Z");
-    expect(request.expireTime).toBe("2026-12-29T10:30:00.000Z");
-  });
-
-  it("locks the token to the model and asks for audio", () => {
-    expect(request.liveConnectConstraints.model).toBe("gemini-live-1");
-    expect(request.liveConnectConstraints.config.responseModalities).toEqual(["AUDIO"]);
-  });
-
-  it("keeps the instructions on the server by locking them into the token", () => {
-    expect(request.liveConnectConstraints.config.systemInstruction.parts[0].text).toBe(
-      buildInstructions(scene, "kind"),
+  it("points the browser at the interaction's WebRTC endpoint", () => {
+    expect(geminiWebRtcUrl("abc123")).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/interactions/abc123:webrtc",
     );
+  });
+
+  it("does not store the interaction", () => {
+    expect(request.store).toBe(false);
+    expect(request.model).toBe("gemini-live-1");
+  });
+
+  it("sends the instructions in the interaction, so they stay on the server", () => {
+    expect(request.system_instruction).toBe(buildInstructions(scene, "kind"));
+  });
+
+  it("asks for low thinking and a single voice", () => {
+    expect(request.generation_config.thinking_level).toBe("low");
+    expect(request.generation_config.speech_config).toEqual([
+      { voice: GEMINI_DEFAULT_VOICE, language: GEMINI_DEFAULT_LANGUAGE },
+    ]);
+  });
+
+  it("lets the voice and language be chosen", () => {
+    const custom = buildGeminiInteractionRequest({
+      scene,
+      tutorStyle: "strict",
+      model: "gemini-4-live",
+      voice: "Puck",
+      language: "en-IN",
+    });
+    expect(custom.generation_config.speech_config[0]).toEqual({ voice: "Puck", language: "en-IN" });
+    expect(custom.system_instruction).toBe(buildInstructions(scene, "strict"));
   });
 
   it("uses the documented key header and nothing else", () => {
-    expect(buildGeminiTokenHeaders("key-123")).toEqual({
+    expect(buildGeminiHeaders("key-123")).toEqual({
       "x-goog-api-key": "key-123",
       "Content-Type": "application/json",
     });
   });
 
-  it("reads the token from the name field and refuses anything else", () => {
-    expect(readGeminiTokenName({ name: "auth_tokens/abc" })).toBe("auth_tokens/abc");
-    expect(readGeminiTokenName({ token: "nope" })).toBeNull();
-    expect(readGeminiTokenName(null)).toBeNull();
-    expect(readGeminiTokenName("string")).toBeNull();
+  it("reads the interaction id and the auth token, and refuses anything else", () => {
+    expect(readInteractionId({ id: "int_1" })).toBe("int_1");
+    expect(readInteractionId({ name: "nope" })).toBeNull();
+    expect(readAuthToken({ auth_token: "tok_1" })).toBe("tok_1");
+    expect(readAuthToken({ name: "nope" })).toBeNull();
+    expect(readAuthToken(null)).toBeNull();
   });
 });
 
@@ -135,5 +154,25 @@ describe("concurrency limit", () => {
     expect(readConcurrencyLimit()).toBe(3);
     setEnv("MAX_CONCURRENT_CALLS", "nonsense");
     expect(readConcurrencyLimit()).toBe(5);
+  });
+});
+
+describe("audio consent", () => {
+  it("says the free-tier truth in the text itself", () => {
+    expect(AUDIO_CONSENT_TEXT).toContain("Google");
+    expect(AUDIO_CONSENT_TEXT).toContain("improve their products");
+    expect(AUDIO_CONSENT_TEXT).toContain("a person may listen");
+    expect(AUDIO_CONSENT_TEXT).toContain("don't keep audio recordings");
+  });
+
+  it("gives the checkbox a label", () => {
+    expect(AUDIO_CONSENT_CHECKBOX_LABEL.length).toBeGreaterThan(0);
+  });
+
+  it("treats no recorded acceptance as no consent", () => {
+    expect(hasAcceptedConsent(null)).toBe(false);
+    expect(hasAcceptedConsent(undefined)).toBe(false);
+    expect(hasAcceptedConsent("")).toBe(false);
+    expect(hasAcceptedConsent("2026-12-29T10:00:00.000Z")).toBe(true);
   });
 });
