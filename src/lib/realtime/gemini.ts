@@ -25,6 +25,11 @@ export function geminiWebRtcUrl(interactionId: string): string {
   return `${GEMINI_INTERACTIONS_URL}/${encodeURIComponent(interactionId)}:webrtc`;
 }
 
+/** The docs: mint with `POST /v1beta/interactions/{id}/auth_tokens`; the token is `auth_tokens/<hex>`. */
+export function geminiAuthTokensUrl(interactionId: string): string {
+  return `${GEMINI_INTERACTIONS_URL}/${encodeURIComponent(interactionId)}/auth_tokens`;
+}
+
 export interface GeminiInteractionRequest {
   model: string;
   store: false;
