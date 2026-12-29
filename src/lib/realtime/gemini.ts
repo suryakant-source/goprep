@@ -1,0 +1,86 @@
+import { buildInstructions } from "@/lib/prompt/buildInstructions";
+import type { Scene, TutorStyle } from "@/shared/types";
+
+/**
+ * Gemini Live over WebRTC, which is the transport the Live Interactions API
+ * documents for browsers. Checked against Google's docs on 2026-12-29:
+ *
+ * 1. The backend creates the interaction: `POST /v1beta/interactions` with
+ *    `model`, `store: false`, `system_instruction` and `generation_config`.
+ * 2. The backend mints an interaction-scoped `auth_token` for that interaction.
+ * 3. The browser sends an SDP offer to `POST /v1beta/interactions/{id}:webrtc`
+ *    with that token, and audio then flows over RTP with JSON events on the
+ *    "events" DataChannel.
+ *
+ * This is a different track from the older `BidiGenerateContent` WebSocket API,
+ * whose `auth_tokens` + `liveConnectConstraints` shape is NOT what a browser
+ * WebRTC session uses. The instructions travel in the interaction, so they never
+ * leave the server.
+ */
+
+export const GEMINI_INTERACTIONS_URL =
+  "https://generativelanguage.googleapis.com/v1beta/interactions";
+
+export function geminiWebRtcUrl(interactionId: string): string {
+  return `${GEMINI_INTERACTIONS_URL}/${encodeURIComponent(interactionId)}:webrtc`;
+}
+
+export interface GeminiInteractionRequest {
+  model: string;
+  store: false;
+  system_instruction: string;
+  generation_config: {
+    thinking_level: "low";
+    speech_config: { voice: string; language: string }[];
+  };
+}
+
+export interface GeminiInteractionInput {
+  scene: Scene;
+  tutorStyle: TutorStyle;
+  model: string;
+  voice?: string;
+  language?: string;
+}
+
+export const GEMINI_DEFAULT_VOICE = "Fola";
+export const GEMINI_DEFAULT_LANGUAGE = "en-US";
+
+export function buildGeminiInteractionRequest({
+  scene,
+  tutorStyle,
+  model,
+  voice = GEMINI_DEFAULT_VOICE,
+  language = GEMINI_DEFAULT_LANGUAGE,
+}: GeminiInteractionInput): GeminiInteractionRequest {
+  return {
+    model,
+    store: false,
+    system_instruction: buildInstructions(scene, tutorStyle),
+    generation_config: {
+      thinking_level: "low",
+      speech_config: [{ voice, language }],
+    },
+  };
+}
+
+export function buildGeminiHeaders(apiKey: string): Record<string, string> {
+  return {
+    "x-goog-api-key": apiKey,
+    "Content-Type": "application/json",
+  };
+}
+
+/** The interaction id the browser needs, from the create response. */
+export function readInteractionId(payload: unknown): string | null {
+  if (typeof payload !== "object" || payload === null) return null;
+  const id = (payload as { id?: unknown }).id;
+  return typeof id === "string" && id.length > 0 ? id : null;
+}
+
+/** The interaction-scoped token, from the auth-token response. */
+export function readAuthToken(payload: unknown): string | null {
+  if (typeof payload !== "object" || payload === null) return null;
+  const token = (payload as { auth_token?: unknown }).auth_token;
+  return typeof token === "string" && token.length > 0 ? token : null;
+}

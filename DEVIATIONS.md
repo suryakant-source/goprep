@@ -147,3 +147,24 @@ arrive. A reader following the plan's numbering will think the lane skipped B1. 
 
 - **The middleware fails closed.** With `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` unset it returns a 503 naming both variables instead of letting the request through. A gate that opens when it is misconfigured is not a gate. The consequence worth knowing: a deploy with an empty environment now shows that 503 rather than the blank page T0 rendered. That is the right trade once sign-in is required, and it stops a half-configured deploy from looking healthy.
 - **The auth callback refuses to be an open redirect.** `safeRedirectPath` accepts only a single-slash path on this site and falls back to `/scenes` for `//host`, absolute URLs and backslashes. A callback that trusts its own query string is how a login page becomes a phishing hop.
+
+## 14. Voice provider: Gemini Live over WebRTC, and the consent that goes with it (2026-12-29)
+
+- **Provider.** Gemini Live replaced OpenAI Realtime because Google's free tier is the only one with a real
+  speech-to-speech allowance. `REALTIME_PROVIDER` keeps the swap to one line. `lib/realtime/gemini.ts`
+  builds the interaction and the `:webrtc` URL; the browser connects with `@google/genai`.
+- **Transport.** WebRTC, not the WebSocket track. The docs put browsers on the Live Interactions API:
+  create the interaction server-side with `store: false`, mint an interaction-scoped token, then SDP to
+  `/v1beta/interactions/{id}:webrtc`. The older `auth_tokens` + `liveConnectConstraints` shape is the
+  socket track and was removed.
+- **Consent.** `src/shared/consent.ts` carries the wording drafted for the free tier, the checkbox label
+  and `AUDIO_CONSENT_VERSION`. It is a draft and must not ship before the owner has read it. The claim
+  "we don't keep audio recordings" is checked against the code: nothing in `src/` uses `MediaRecorder`, a
+  Blob, or Supabase Storage, and only transcript text is persisted. If audio is ever stored, that
+  sentence changes first.
+- **Wanted when the migration is next touched, not as its own migration:** a version column on
+  `profiles` alongside `notice_accepted_at`, so a recorded acceptance names the words that were accepted.
+  The constant exists today; the column does not.
+- **Unverified until the first live call:** whether the interaction's `system_instruction` actually holds.
+  The first call must try to talk the coach off its brief and confirm it refuses. If it does not, that is
+  a blocker, not a follow-up.
