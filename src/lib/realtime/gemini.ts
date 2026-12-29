@@ -34,14 +34,6 @@ export interface GeminiInteractionRequest {
   model: string;
   store: false;
   system_instruction: string;
-  /**
-   * Transcriptions are off unless asked for, and without them the call produces no
-   * transcript at all - which is what happened on the first real calls: audio
-   * worked, the coach spoke, and every stored call had zero turns, so every report
-   * said the call was too short.
-   */
-  input_audio_transcription: Record<string, never>;
-  output_audio_transcription: Record<string, never>;
   generation_config: {
     thinking_level: "low";
     speech_config: { voice: string; language: string }[];
@@ -59,6 +51,21 @@ export interface GeminiInteractionInput {
 export const GEMINI_DEFAULT_VOICE = "Fola";
 export const GEMINI_DEFAULT_LANGUAGE = "en-US";
 
+/**
+ * No transcription fields are sent, and that is a correction rather than an
+ * omission.
+ *
+ * The Live *WebSocket* API configures transcriptions with
+ * `inputAudioTranscription` / `outputAudioTranscription`. The Interactions API is a
+ * different surface and rejects those names outright: "Unknown parameter
+ * 'input_audio_transcription'". Sending them turned every call into a 502 - the
+ * interaction was never created.
+ *
+ * What the Interactions API does instead is recorded in DEVIATIONS section 19: the
+ * interaction's own transcript is what we read, and the browser's `serverContent`
+ * frames are what the assembler already parses. The next real call tells us whether
+ * those frames carry transcriptions without being asked for.
+ */
 export function buildGeminiInteractionRequest({
   scene,
   tutorStyle,
@@ -70,8 +77,6 @@ export function buildGeminiInteractionRequest({
     model,
     store: false,
     system_instruction: buildInstructions(scene, tutorStyle),
-    input_audio_transcription: {},
-    output_audio_transcription: {},
     generation_config: {
       thinking_level: "low",
       speech_config: [{ voice, language }],

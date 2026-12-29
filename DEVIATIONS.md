@@ -242,3 +242,20 @@ while proving the sign-in and delete paths, all of which hold no data:
 They exist in `auth.users` and are deliberately left alone: removing auth users is not
 a tidy-up, and an account with no rows does no harm. If a user count, a report or a
 limit ever makes them visible, that is the moment to remove them, with a reason.
+
+## 19. Transcriptions: the Interactions API is not the WebSocket API (2026-12-29)
+
+The first real calls stored zero turns, so every report said the call was too short.
+The obvious fix - send `input_audio_transcription` / `output_audio_transcription`, as
+the Live **WebSocket** API documents - is wrong for this transport: the Interactions
+API rejects the names with `Unknown parameter 'input_audio_transcription'`, the
+interaction is never created, and every call becomes a 502. That regression was live
+for about four minutes and was caught by exercising the token endpoint rather than by
+reading the diff.
+
+What is true instead: the interaction record carries a transcript of the audio, and
+the browser receives `serverContent` frames which the assembler now parses. Whether
+those frames include transcriptions without being asked for is the open question, and
+one real call answers it. The diagnostic in section 20 records the answer either way:
+a call with zero events says the frames never arrived, a call with events and no text
+says they arrived empty.
