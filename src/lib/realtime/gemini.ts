@@ -34,6 +34,14 @@ export interface GeminiInteractionRequest {
   model: string;
   store: false;
   system_instruction: string;
+  /**
+   * Transcriptions are off unless asked for, and without them the call produces no
+   * transcript at all - which is what happened on the first real calls: audio
+   * worked, the coach spoke, and every stored call had zero turns, so every report
+   * said the call was too short.
+   */
+  input_audio_transcription: Record<string, never>;
+  output_audio_transcription: Record<string, never>;
   generation_config: {
     thinking_level: "low";
     speech_config: { voice: string; language: string }[];
@@ -62,6 +70,8 @@ export function buildGeminiInteractionRequest({
     model,
     store: false,
     system_instruction: buildInstructions(scene, tutorStyle),
+    input_audio_transcription: {},
+    output_audio_transcription: {},
     generation_config: {
       thinking_level: "low",
       speech_config: [{ voice, language }],
