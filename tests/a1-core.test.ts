@@ -161,8 +161,27 @@ describe("client secret request", () => {
     expect(body.session.audio.output).toEqual({ voice: "marin" });
   });
 
-  it("carries no safety identifier anywhere in the body", () => {
-    expect(JSON.stringify(body).toLowerCase()).not.toContain("safety");
+  it("carries no safety field anywhere in the request", () => {
+    // Field names, not content: a scene may legitimately talk about workplace
+    // safety, and a whole-body substring search would red on that one day and
+    // look like a security check worth weakening.
+    const fieldNames: string[] = [];
+    const walk = (value: unknown) => {
+      if (Array.isArray(value)) {
+        value.forEach(walk);
+        return;
+      }
+      if (value && typeof value === "object") {
+        for (const [key, inner] of Object.entries(value as Record<string, unknown>)) {
+          fieldNames.push(key);
+          walk(inner);
+        }
+      }
+    };
+    walk(body);
+
+    expect(fieldNames.some((name) => /safety/i.test(name))).toBe(false);
+    expect(fieldNames).not.toContain("safety_identifier");
   });
 
   it("sends only the documented headers", () => {
