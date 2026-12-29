@@ -87,11 +87,29 @@ export async function POST(request: NextRequest) {
   // `started` for ever, which reads as a call in progress from yesterday and leaves
   // the report nothing to work from. Cheap, bounded, and it runs before the counts
   // that would otherwise include it.
+  const now = new Date();
   await admin
     .from("calls")
-    .update({ status: "failed", ended_by: "error", ended_at: new Date().toISOString() })
+    .update({ status: "failed", ended_by: "error", ended_at: now.toISOString() })
     .eq("status", "started")
-    .lt("started_at", new Date(Date.now() - STALE_CALL_MS).toISOString());
+    .lt("started_at", new Date(now.getTime() - STALE_CALL_MS).toISOString());
+
+  // One person is in one call at a time. A tab that was closed mid-call leaves a
+  // row at `started`, and counting it against the concurrency limit locks the same
+  // person out of their next attempt for the whole active window - which is exactly
+  // what happened to the first real user: three abandoned rows and a 429 saying all
+  // lines were busy. Closing their own previous rows is honest (they are not on a
+  // call) and it self-heals without a sweeper.
+  const {
+    data: { user: currentUser },
+  } = await supabase.auth.getUser();
+  if (currentUser) {
+    await admin
+      .from("calls")
+      .update({ status: "failed", ended_by: "error", ended_at: now.toISOString() })
+      .eq("user_id", currentUser.id)
+      .eq("status", "started");
+  }
 
   const startOfToday = startOfTodayIst(new Date()).toISOString();
   const activeSince = new Date(Date.now() - ACTIVE_CALL_WINDOW_MS).toISOString();
