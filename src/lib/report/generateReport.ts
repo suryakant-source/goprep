@@ -29,6 +29,66 @@ export class ReportFailedError extends Error {
   }
 }
 
+
+/**
+ * The report's shape, in Gemini's schema dialect. Sent with the request so the
+ * model is constrained to it, rather than asked politely in the prompt and checked
+ * afterwards: the first live report came back as free-form JSON that parsed and then
+ * failed validation, which costs a request and tells nobody why.
+ */
+const GEMINI_REPORT_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    goals: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          goalId: { type: "STRING" },
+          met: { type: "BOOLEAN" },
+          evidence: { type: "STRING" },
+        },
+        required: ["goalId", "met", "evidence"],
+      },
+    },
+    fixes: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          said: { type: "STRING" },
+          better: { type: "STRING" },
+          why: { type: "STRING" },
+        },
+        required: ["said", "better", "why"],
+      },
+    },
+    phrases: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          phrase: { type: "STRING" },
+          whenToUse: { type: "STRING" },
+        },
+        required: ["phrase", "whenToUse"],
+      },
+    },
+    scores: {
+      type: "OBJECT",
+      properties: {
+        fluency: { type: "INTEGER" },
+        clarity: { type: "INTEGER" },
+        grammar: { type: "INTEGER" },
+        confidence: { type: "INTEGER" },
+      },
+      required: ["fluency", "clarity", "grammar", "confidence"],
+    },
+    summary: { type: "STRING" },
+  },
+  required: ["goals", "fixes", "phrases", "scores", "summary"],
+} as const;
+
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const REQUEST_TIMEOUT_MS = 45_000;
 
@@ -49,7 +109,11 @@ export async function generateReport(scene: Scene, transcript: TranscriptTurn[],
 
   const parsed = CallReportSchema.safeParse(raw);
   if (!parsed.success) {
-    throw new ReportFailedError("The report did not come back in the expected shape.");
+    // Say which field was wrong: "unexpected shape" cost a round of guessing when
+    // the first live report failed validation.
+    const first = parsed.error.issues[0];
+    const where = first?.path.join(".") || "(root)";
+    throw new ReportFailedError(`The report was missing or malformed at ${where}.`);
   }
 
   const processed = postProcess(parsed.data, scene.goals, transcript);
@@ -96,7 +160,11 @@ async function callGemini(model: string, input: string): Promise<unknown> {
     body: JSON.stringify({
       system_instruction: { parts: [{ text: REPORT_SYSTEM_PROMPT }] },
       contents: [{ role: "user", parts: [{ text: input }] }],
-      generation_config: { response_mime_type: "application/json", temperature: 0.4 },
+      generation_config: {
+        response_mime_type: "application/json",
+        response_schema: GEMINI_REPORT_SCHEMA,
+        temperature: 0.4,
+      },
     }),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
