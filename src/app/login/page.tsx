@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { SignInButton } from "./SignInButton";
 import { SignInForm } from "./SignInForm";
 import { Window } from "@/components/ui/Window";
@@ -58,11 +57,7 @@ export default async function LoginPage({
       {googleOn ? <SignInButton /> : null}
 
       <p className="mt-6 text-sm text-muted">
-        New here?{" "}
-        <Link href="/start" className="font-medium text-blue">
-          Start with two minutes
-        </Link>
-        .
+        Signing in with a new address creates your account. The first call sets your level.
       </p>
     </main>
   );

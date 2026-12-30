@@ -70,9 +70,9 @@ export function SignInForm() {
         setMessage(readable(error.message));
         return;
       }
-      // Straight to Today when Phase 2 screens are on, and to the scene list until
-      // then. Both are real pages; neither is a dead end.
-      router.replace("/today");
+      // The scene list, until the Today screen exists (A3). Signing in must land on
+      // a page that is there.
+      router.replace("/scenes");
       router.refresh();
     } catch {
       setMessage("The sign-in service did not answer. Check your connection and try again.");
