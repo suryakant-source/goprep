@@ -1,3 +1,4 @@
+import { DIFFICULTY_BLOCKS } from "@/lib/prompt/difficulty";
 import type { CatalogueTrack } from "@/lib/scenes/catalogue";
 
 /**
@@ -11,14 +12,7 @@ import type { CatalogueTrack } from "@/lib/scenes/catalogue";
  * person's own words must never be able to give the model an instruction.
  */
 
-/** The difficulty blocks from 9.1, used as the DIFFICULTY line of a floor request. */
-export const DIFFICULTY_BLOCKS: Record<number, string> = {
-  1: "Their English is basic. Use very short, common sentences. Ask one simple question at a time. Wait patiently. If they stop, offer two short choices to pick from.",
-  2: "Their English is simple but usable. Speak clearly in short sentences. Ask one question at a time and give them time to finish.",
-  3: "They can hold a work conversation. Speak at a normal pace. Ask one follow-up question on each goal.",
-  4: "They are comfortable. Speak naturally, use common workplace expressions, and ask for detail when an answer is general.",
-  5: "They are strong. Speak as you would to a colleague. Challenge weak points politely and introduce one unexpected question.",
-};
+export { DIFFICULTY_BLOCKS } from "@/lib/prompt/difficulty";
 
 export const FLOOR_SYSTEM_PROMPT = `You write short role-play scenes for Indian adults practising spoken English for work.
 Return 4 scenes as JSON: three rooms, then one harder finale that uses skills from the three rooms.
