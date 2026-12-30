@@ -65,7 +65,7 @@ beforeAll(async () => {
   );
   const completedCall = calls.rows[0].id;
   await db.query(
-    "insert into public.call_scores (call_id, user_id, day, score, parts, skills, stars, difficulty, score_version) values ($1,$2,'2027-01-02',70,'{}'::jsonb,'{}'::jsonb,2,2,1)",
+    "insert into public.call_scores (call_id, user_id, day, score, parts, skills, stars, difficulty, score_version) values ($1,$2,'2027-01-01',70,'{}'::jsonb,'{}'::jsonb,2,2,1)",
     [completedCall, first],
   );
   await db.query(
