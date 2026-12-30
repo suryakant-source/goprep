@@ -70,7 +70,9 @@ export function SignInForm() {
         setMessage(readable(error.message));
         return;
       }
-      router.replace("/scenes");
+      // Straight to Today when Phase 2 screens are on, and to the scene list until
+      // then. Both are real pages; neither is a dead end.
+      router.replace("/today");
       router.refresh();
     } catch {
       setMessage("The sign-in service did not answer. Check your connection and try again.");
@@ -83,7 +85,7 @@ export function SignInForm() {
     <div className="space-y-3">
       {step === "email" ? (
         <form onSubmit={sendCode} className="space-y-2">
-          <label htmlFor="email" className="block text-sm font-medium text-neutral-800">
+          <label htmlFor="email" className="block text-sm font-medium text-navy">
             Email
           </label>
           <input
@@ -94,19 +96,19 @@ export function SignInForm() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="you@example.com"
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-line bg-card px-4 py-3 text-base text-navy"
           />
           <button
             type="submit"
             disabled={busy || email.trim().length === 0}
-            className="w-full rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="min-h-11 w-full rounded-xl bg-blue px-4 text-base font-semibold text-white disabled:bg-blue/40"
           >
             {busy ? "Sending..." : "Send me a code"}
           </button>
         </form>
       ) : (
         <form onSubmit={verifyCode} className="space-y-2">
-          <label htmlFor="code" className="block text-sm font-medium text-neutral-800">
+          <label htmlFor="code" className="block text-sm font-medium text-navy">
             Code from the email
           </label>
           <input
@@ -118,12 +120,12 @@ export function SignInForm() {
             value={code}
             onChange={(event) => setCode(event.target.value)}
             placeholder="12345678"
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm tracking-widest"
+            className="w-full rounded-xl border border-line bg-card px-4 py-3 text-base tracking-[0.3em] text-navy"
           />
           <button
             type="submit"
             disabled={busy || code.trim().length < 6}
-            className="w-full rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="min-h-11 w-full rounded-xl bg-blue px-4 text-base font-semibold text-white disabled:bg-blue/40"
           >
             {busy ? "Checking..." : "Sign in"}
           </button>
@@ -134,7 +136,7 @@ export function SignInForm() {
               setCode("");
               setMessage(null);
             }}
-            className="w-full text-xs font-medium text-neutral-600 underline"
+            className="min-h-11 w-full text-sm font-medium text-blue"
           >
             Use a different email
           </button>
@@ -142,7 +144,7 @@ export function SignInForm() {
       )}
 
       {message ? (
-        <p role="status" className="rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-700">
+        <p role="status" className="rounded-card border border-line bg-ground px-4 py-3 text-sm text-navy">
           {message}
         </p>
       ) : null}
