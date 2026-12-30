@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { RetryReport } from "@/app/reports/[callId]/RetryReport";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { CallReport } from "@/shared/schemas";
 import type { Metrics } from "@/lib/metrics";
@@ -93,9 +94,7 @@ export default async function ReportPage({ params }: { params: Promise<{ callId:
               ? "This call was too short to give useful feedback. Try a scene again and speak for a minute or two."
               : `The report could not be written (${reportRow.error ?? "unknown error"}).`}
           </p>
-          {reportRow.error !== "Call too short for a report" ? (
-            <p className="mt-2 text-xs text-amber-800">Reload the page to try again.</p>
-          ) : null}
+          {reportRow.error !== "Call too short for a report" ? <RetryReport callId={callId} /> : null}
         </section>
       ) : null}
 

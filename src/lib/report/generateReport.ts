@@ -2,7 +2,12 @@ import { requireEnv } from "@/lib/env";
 import { computeMetrics, type Metrics } from "@/lib/metrics";
 import { buildReportInput, REPORT_SYSTEM_PROMPT } from "@/lib/report/buildReportInput";
 import { postProcess, type ProcessedReport } from "@/lib/report/postProcess";
-import { readReportModel, readReportProvider, reportApiKeyVariable } from "@/lib/report/provider";
+import {
+  readReportFallbackModel,
+  readReportModel,
+  readReportProvider,
+  reportApiKeyVariable,
+} from "@/lib/report/provider";
 import { CallReportSchema } from "@/shared/schemas";
 import type { Scene, TranscriptTurn } from "@/shared/types";
 
@@ -99,11 +104,16 @@ export interface GeneratedReport {
   stars: number;
 }
 
-export async function generateReport(scene: Scene, transcript: TranscriptTurn[], userSpeakingMs: number): Promise<GeneratedReport> {
+export async function generateReport(
+  scene: Scene,
+  transcript: TranscriptTurn[],
+  userSpeakingMs: number,
+  difficulty?: number,
+): Promise<GeneratedReport> {
   const provider = readReportProvider();
   const model = readReportModel(provider);
   const metrics = computeMetrics(transcript, userSpeakingMs);
-  const input = buildReportInput(scene, transcript, metrics);
+  const input = buildReportInput(scene, transcript, metrics, difficulty);
 
   const { raw, usedModel } = await callWithFallback(provider, model, input);
 
@@ -135,7 +145,7 @@ async function callWithFallback(
   primary: string,
   input: string,
 ): Promise<{ raw: unknown; usedModel: string }> {
-  const candidates = provider === "gemini" ? [primary, REPORT_FALLBACK_MODEL] : [primary];
+  const candidates = provider === "gemini" ? [primary, readReportFallbackModel()] : [primary];
   let lastError: unknown = null;
 
   for (const model of candidates) {
@@ -150,8 +160,6 @@ async function callWithFallback(
   throw lastError instanceof Error ? lastError : new ReportFailedError("The report could not be written.");
 }
 
-export const REPORT_FALLBACK_MODEL = "gemini-3.1-flash-lite";
-
 async function callGemini(model: string, input: string): Promise<unknown> {
   const key = requireEnv(reportApiKeyVariable("gemini"));
   const response = await fetch(`${GEMINI_BASE}/${encodeURIComponent(model)}:generateContent`, {
@@ -163,7 +171,8 @@ async function callGemini(model: string, input: string): Promise<unknown> {
       generation_config: {
         response_mime_type: "application/json",
         response_schema: GEMINI_REPORT_SCHEMA,
-        temperature: 0.4,
+        // 0, not 0.4: the same call must not get a different score on a retry.
+        temperature: 0,
       },
     }),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

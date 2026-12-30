@@ -259,3 +259,25 @@ those frames include transcriptions without being asked for is the open question
 one real call answers it. The diagnostic in section 20 records the answer either way:
 a call with zero events says the frames never arrived, a call with events and no text
 says they arrived empty.
+
+## 21. Report: the model switch, the difficulty, and what waits for real calls (2026-12-30)
+
+Plan 9.2 says to make `gemini-3.5-flash-lite` the default and `gemini-3.8-flash` the fallback **if it passes
+6.4**, and to add the difficulty to the report input.
+
+- The switch is made, and 6.4 cannot be run yet: it needs 20 real transcripts scored by hand, and there are no
+  real transcripts until gate G0. The condition is recorded in `src/lib/report/provider.ts` and in
+  `tests/golden/README.md`; the result of 6.4 is what confirms or reverses the switch. Reporting this to the
+  owner rather than quietly calling 6.4 passed is the point of the plan's own "or the result is written down".
+- `buildReportInput` takes the difficulty as an optional fourth argument and writes a `DIFFICULTY:` line only
+  when it is given. Nothing passes it yet: difficulty lives in `profiles.difficulty`, which arrives with the
+  0003 migration (task B1). Until then a report judges the call without a level, which is what Phase 1 did.
+
+## 22. The transcript path after P0-1 (2026-12-30)
+
+`src/lib/realtime/transcript.ts` keeps only the OpenAI-shaped assembler. Its Gemini `serverContent` branch and
+the three tests that covered it are removed: the Live Interactions API sends `output.transcript.start`, `.delta`
+and `.stop`, which `src/lib/realtime/liveTranscript.ts` reads, and two assemblers reading two shapes of the same
+event stream is how the zero-turn bug survived a review. `transcript.ts` is now the `openai` provider's path
+only, and it is dead code while `REALTIME_PROVIDER` is `gemini` - kept, not deleted, because the provider switch
+is meant to be configuration.
