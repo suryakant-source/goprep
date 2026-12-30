@@ -206,7 +206,7 @@ describe("the streak", () => {
   it("counts seven days in a row and earns a second rest day", async () => {
     const userId = await newUser("streak@example.com");
     for (let day = 1; day <= 7; day += 1) {
-      await db.query("select touch_streak($1::uuid, date '2027-01-0' || $2::text)", [userId, day]);
+      await db.query("select touch_streak($1::uuid, $2::date)", [userId, `2027-01-0${day}`]);
     }
     const row = await db.query<{ current: number; longest: number; rest_days: number }>(
       "select current, longest, rest_days from streaks where user_id = $1",
@@ -219,18 +219,18 @@ describe("the streak", () => {
     const userId = await newUser("rest@example.com");
     await db.query("select touch_streak($1::uuid, date '2027-02-01')", [userId]);
     await db.query("select touch_streak($1::uuid, date '2027-02-03')", [userId]); // one day missed
-    let row = await db.query<{ current: number; rest_days: number }>(
+    const afterOneMissed = await db.query<{ current: number; rest_days: number }>(
       "select current, rest_days from streaks where user_id = $1",
       [userId],
     );
-    expect(row.rows[0]).toMatchObject({ current: 2, rest_days: 0 });
+    expect(afterOneMissed.rows[0]).toMatchObject({ current: 2, rest_days: 0 });
 
     await db.query("select touch_streak($1::uuid, date '2027-02-10')", [userId]); // six days missed
-    row = await db.query<{ current: number; longest: number }>(
+    const afterSixMissed = await db.query<{ current: number; longest: number }>(
       "select current, longest from streaks where user_id = $1",
       [userId],
     );
-    expect(row.rows[0]).toMatchObject({ current: 1, longest: 2 });
+    expect(afterSixMissed.rows[0]).toMatchObject({ current: 1, longest: 2 });
   });
 });
 
