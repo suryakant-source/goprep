@@ -107,6 +107,11 @@ export async function pumpEvents(
   return reason;
 }
 
+/** The part of a media stream that teardown needs, narrowed so a test can stand in. */
+export interface StoppableStream {
+  getTracks(): { stop(): void }[];
+}
+
 /** The closing half of a connection, narrowed so a test can stand in for it. */
 export interface ClosableSession {
   complete(): Promise<void>;
@@ -120,7 +125,7 @@ export interface ClosableSession {
  */
 export async function endSession(
   session: ClosableSession,
-  mediaStream: Pick<MediaStream, "getTracks">,
+  mediaStream: StoppableStream,
   reading: Promise<unknown>,
   waitMs = 3000,
 ): Promise<void> {
