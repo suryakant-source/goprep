@@ -103,8 +103,8 @@ describe("the plan ending", () => {
     expect(dueReminder({ ...ending, reminderHour: 20, hour: 20 })?.kind).toBe("plan_ending");
   });
 
-  it("is not sent by push", () => {
-    expect(dueReminder({ ...ending, channel: "push" })?.kind).not.toBe("plan_ending");
+  it("also goes to someone whose reminders are push, since it is sent by email", () => {
+    expect(dueReminder({ ...ending, channel: "push" })?.kind).toBe("plan_ending");
   });
 
   it("is not sent on another day", () => {
