@@ -1,6 +1,6 @@
 import type { Scene } from "@/shared/types";
-import { checkScene } from "./checks";
-import { FINALE_MINUTES, FLOOR_SYSTEM_PROMPT, buildFloorUserMessage, type FloorRequestInput } from "./prompt";
+import { FINALE_MINUTES, checkScene } from "./checks";
+import { FLOOR_SYSTEM_PROMPT, buildFloorUserMessage, type FloorRequestInput } from "./prompt";
 import { TWISTS, remixScene, type FinishedLesson } from "./remix";
 
 /**
