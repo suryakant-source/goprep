@@ -98,8 +98,8 @@ function blockedWordReason(text: string): string | null {
 }
 
 function addressReason(text: string): string | null {
-  if (ADDRESS.test(text)) return "contains a web address";
   if (EMAIL.test(text)) return "contains an email address";
+  if (ADDRESS.test(text)) return "contains a web address";
   if (PHONE.test(text)) return "contains something that looks like a phone number";
   if (text.includes("{") || text.includes("}")) return "contains a brace";
   if (text.includes("[App:")) return "contains an app marker";
@@ -150,7 +150,7 @@ export function checkScene(candidate: unknown, options: CheckOptions): CheckResu
   });
 
   // Rule 3: minutes. A corner office is the fourth position of a floor.
-  const wanted = options.position === 4 ? [FINALE_MINUTES] : [...ROOM_MINUTES];
+  const wanted: number[] = options.position === 4 ? [FINALE_MINUTES] : [...ROOM_MINUTES];
   if (!wanted.includes(scene.minutes as 3 | 4 | 5)) {
     reasons.push(
       options.position === 4

@@ -106,7 +106,7 @@ describe("rule 4: the id", () => {
 
 describe("rule 5: recent titles", () => {
   it("compares after lowercasing and removing punctuation", () => {
-    expect(normaliseTitle("Your First Stand-Up!")).toBe("your first standby");
+    expect(normaliseTitle("Your First Stand-Up!")).toBe("your first standup");
   });
 
   it("refuses a title from the last 32 lessons", () => {
@@ -114,10 +114,9 @@ describe("rule 5: recent titles", () => {
     expect(reasons.join(" ")).toMatch(/repeats one of the last 32/);
   });
 
-  it("only looks at the last 32", () => {
-    const older = Array.from({ length: 32 }, (_, index) => `Lesson ${index}`);
-    const reasons = reasonsFor(good, { position: 1, recentTitles: ["Your First Standup", ...older] });
-    expect(reasons.join(" ")).toMatch(/repeats one of the last 32/);
+  it("only looks at the last 32, so an older title is allowed back", () => {
+    const recent = Array.from({ length: 32 }, (_, index) => `Lesson ${index}`);
+    expect(reasonsFor(good, { position: 1, recentTitles: [...recent, "Your First Standup"] })).toEqual([]);
   });
 });
 
