@@ -1,0 +1,39 @@
+{
+  "id": "office_handover",
+  "track": "office",
+  "title": "Handover",
+  "task": "Hand over your work so someone else can actually run it.",
+  "minutes": 4,
+  "persona": {
+    "name": "Tara",
+    "role": "new teammate taking over while you are on leave"
+  },
+  "scenario": "You leave in two days and Tara takes over your two ongoing tasks. She has never touched either of them. A good handover is ordered, names the risk, and checks understanding.",
+  "openingLine": "So what do I need to know while you are away?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Explain the work in order",
+      "starterPhrases": [
+        "First, ... Then ... After that ...",
+        "Start with... because..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Warn about one risk",
+      "starterPhrases": [
+        "The one thing to watch is...",
+        "If ... happens, then..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Check they understood",
+      "starterPhrases": [
+        "Does that make sense so far?",
+        "Can you tell me back what you would do on Monday?"
+      ]
+    }
+  ]
+}

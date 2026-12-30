@@ -1,0 +1,39 @@
+{
+  "id": "office_present_leadership",
+  "track": "office",
+  "title": "Present to Leadership",
+  "task": "Present one point to a vice president and survive a hard question.",
+  "minutes": 5,
+  "persona": {
+    "name": "Ms. Iyer",
+    "role": "vice president who has ten minutes and three other meetings"
+  },
+  "scenario": "You have five minutes to tell the leadership team that the migration will take two more weeks. Ms. Iyer wants the main point first and will ask something you cannot fully answer.",
+  "openingLine": "You have five minutes. What do you need us to know about the migration?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Give the main point first",
+      "starterPhrases": [
+        "The headline is that...",
+        "I will start with the decision we need:..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Support it with one fact",
+      "starterPhrases": [
+        "The reason is... we found...",
+        "One number that matters here is..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Answer a hard question",
+      "starterPhrases": [
+        "I do not have that number today. What I can say is...",
+        "That is the right question, and we are..."
+      ]
+    }
+  ]
+}

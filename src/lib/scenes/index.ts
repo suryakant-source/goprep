@@ -17,8 +17,21 @@ import interviewTellMeAboutYourself from "@/scenes/interview_tell_me_about_yours
 import interviewThinkingAloud from "@/scenes/interview_thinking_aloud.json";
 import interviewWhyThisJob from "@/scenes/interview_why_this_job.json";
 import interviewWorkingInATeam from "@/scenes/interview_working_in_a_team.json";
+import officeAppraisal from "@/scenes/office_appraisal.json";
+import officeAskForHelp from "@/scenes/office_ask_for_help.json";
+import officeAskForRaise from "@/scenes/office_ask_for_raise.json";
+import officeClientStatus from "@/scenes/office_client_status.json";
 import officeDailyStandup from "@/scenes/office_daily_standup.json";
+import officeDisagree from "@/scenes/office_disagree.json";
 import officeExplainDelay from "@/scenes/office_explain_delay.json";
+import officeFirstOneToOne from "@/scenes/office_first_one_to_one.json";
+import officeGiveFeedback from "@/scenes/office_give_feedback.json";
+import officeHandover from "@/scenes/office_handover.json";
+import officeNegotiateDeadline from "@/scenes/office_negotiate_deadline.json";
+import officePitchIdea from "@/scenes/office_pitch_idea.json";
+import officePresentLeadership from "@/scenes/office_present_leadership.json";
+import officeReportMistake from "@/scenes/office_report_mistake.json";
+import officeSayNo from "@/scenes/office_say_no.json";
 import officeTeamIntro from "@/scenes/office_team_intro.json";
 import serviceAngryCustomer from "@/scenes/service_angry_customer.json";
 
@@ -41,8 +54,21 @@ const CATALOGUE: { file: string; raw: unknown }[] = [
   { file: "interview_thinking_aloud", raw: interviewThinkingAloud },
   { file: "interview_why_this_job", raw: interviewWhyThisJob },
   { file: "interview_working_in_a_team", raw: interviewWorkingInATeam },
+  { file: "office_appraisal", raw: officeAppraisal },
+  { file: "office_ask_for_help", raw: officeAskForHelp },
+  { file: "office_ask_for_raise", raw: officeAskForRaise },
+  { file: "office_client_status", raw: officeClientStatus },
   { file: "office_daily_standup", raw: officeDailyStandup },
+  { file: "office_disagree", raw: officeDisagree },
   { file: "office_explain_delay", raw: officeExplainDelay },
+  { file: "office_first_one_to_one", raw: officeFirstOneToOne },
+  { file: "office_give_feedback", raw: officeGiveFeedback },
+  { file: "office_handover", raw: officeHandover },
+  { file: "office_negotiate_deadline", raw: officeNegotiateDeadline },
+  { file: "office_pitch_idea", raw: officePitchIdea },
+  { file: "office_present_leadership", raw: officePresentLeadership },
+  { file: "office_report_mistake", raw: officeReportMistake },
+  { file: "office_say_no", raw: officeSayNo },
   { file: "office_team_intro", raw: officeTeamIntro },
   { file: "service_angry_customer", raw: serviceAngryCustomer },
 ];

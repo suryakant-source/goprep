@@ -1,0 +1,39 @@
+{
+  "id": "office_disagree",
+  "track": "office",
+  "title": "Disagree in a Meeting",
+  "task": "Disagree with a colleague so that the work still moves.",
+  "minutes": 4,
+  "persona": {
+    "name": "Manish",
+    "role": "colleague who wants to ship the feature without the checks"
+  },
+  "scenario": "Manish wants to release today to hit the sprint. You think the payment path needs one more day of testing. The room is small and the decision is being made now.",
+  "openingLine": "I think we should just ship it today and fix whatever comes up. Agreed?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Show you understood their point",
+      "starterPhrases": [
+        "I see why you want to ship today...",
+        "You are right that the sprint ends today, and..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Disagree with a reason",
+      "starterPhrases": [
+        "My concern is that...",
+        "I would not ship it because..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Suggest a way forward",
+      "starterPhrases": [
+        "What if we...",
+        "Could we ship everything except...?"
+      ]
+    }
+  ]
+}
