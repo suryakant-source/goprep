@@ -299,3 +299,14 @@ disagreed on words, the owner decided:
   Difficulty is 1 to 5 and is set from the score, and nothing may read like a CEFR or IELTS claim.
 
 Everything else follows the design's layout and copy where it does not conflict with the plan.
+
+## 24. The theme tie-break hash is not md5 (2026-12-30)
+
+Plan 7.3 breaks a theme tie with "the lowest md5(user_id || theme)". The code that would call it runs where the
+available Web Crypto has no md5, so `chooseTheme` takes the hash as a parameter and defaults to a small stable
+FNV-1a. The property the plan is asking for holds either way: the same person always gets the same order, and
+different people do not all get the same one. A caller that has `node:crypto` can pass md5 and get the plan's
+exact ordering; nothing else changes.
+
+What this costs: two people with the same pair of tied themes may get a different order than a true md5 would
+have given them. No stored data depends on the choice, and the theme is recorded on the season when it is made.
