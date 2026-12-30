@@ -70,8 +70,6 @@ export function SignInForm() {
         setMessage(readable(error.message));
         return;
       }
-      // The scene list, until the Today screen exists (A3). Signing in must land on
-      // a page that is there.
       router.replace("/scenes");
       router.refresh();
     } catch {
@@ -85,7 +83,7 @@ export function SignInForm() {
     <div className="space-y-3">
       {step === "email" ? (
         <form onSubmit={sendCode} className="space-y-2">
-          <label htmlFor="email" className="block text-sm font-medium text-navy">
+          <label htmlFor="email" className="block text-sm font-medium text-neutral-800">
             Email
           </label>
           <input
@@ -96,19 +94,19 @@ export function SignInForm() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="you@example.com"
-            className="w-full rounded-xl border border-line bg-card px-4 py-3 text-base text-navy"
+            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
           />
           <button
             type="submit"
             disabled={busy || email.trim().length === 0}
-            className="min-h-11 w-full rounded-xl bg-blue px-4 text-base font-semibold text-white disabled:bg-blue/40"
+            className="w-full rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
             {busy ? "Sending..." : "Send me a code"}
           </button>
         </form>
       ) : (
         <form onSubmit={verifyCode} className="space-y-2">
-          <label htmlFor="code" className="block text-sm font-medium text-navy">
+          <label htmlFor="code" className="block text-sm font-medium text-neutral-800">
             Code from the email
           </label>
           <input
@@ -120,12 +118,12 @@ export function SignInForm() {
             value={code}
             onChange={(event) => setCode(event.target.value)}
             placeholder="12345678"
-            className="w-full rounded-xl border border-line bg-card px-4 py-3 text-base tracking-[0.3em] text-navy"
+            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm tracking-widest"
           />
           <button
             type="submit"
             disabled={busy || code.trim().length < 6}
-            className="min-h-11 w-full rounded-xl bg-blue px-4 text-base font-semibold text-white disabled:bg-blue/40"
+            className="w-full rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
             {busy ? "Checking..." : "Sign in"}
           </button>
@@ -136,7 +134,7 @@ export function SignInForm() {
               setCode("");
               setMessage(null);
             }}
-            className="min-h-11 w-full text-sm font-medium text-blue"
+            className="w-full text-xs font-medium text-neutral-600 underline"
           >
             Use a different email
           </button>
@@ -144,7 +142,7 @@ export function SignInForm() {
       )}
 
       {message ? (
-        <p role="status" className="rounded-card border border-line bg-ground px-4 py-3 text-sm text-navy">
+        <p role="status" className="rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-700">
           {message}
         </p>
       ) : null}
