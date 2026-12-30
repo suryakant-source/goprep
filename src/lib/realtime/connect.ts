@@ -45,6 +45,8 @@ export async function openMicrophone(
 export interface LiveCall {
   sendText(text: string): Promise<void>;
   setMuted(muted: boolean): void;
+  /** The coach's audio, for the "is the coach talking" check in the speech meter. */
+  remoteStream(): MediaStream | null;
   /** Ends the session on Google's side too. Resolves when it has, or after 3 seconds. */
   end(): Promise<void>;
 }
@@ -171,6 +173,7 @@ export async function connectToGemini(o: ConnectOptions): Promise<LiveCall> {
     setMuted: (muted) => {
       transport.setAudioEnabled(!muted);
     },
+    remoteStream: () => (transport.remoteMediaStream as unknown as MediaStream | undefined) ?? null,
     end: () => endSession(connection, o.mediaStream, reading),
   };
 }
