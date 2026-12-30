@@ -37,6 +37,12 @@ export interface GeminiInteractionRequest {
   generation_config: {
     thinking_level: "low";
     speech_config: { voice: string; language: string }[];
+    /** Plan 9.1, Phase 2 only. */
+    audio_config?: {
+      vad_mode: "auto";
+      end_of_speech_sensitivity: "low";
+      silence_duration_ms: number;
+    };
   };
 }
 
@@ -46,7 +52,20 @@ export interface GeminiInteractionInput {
   model: string;
   voice?: string;
   language?: string;
+  /**
+   * Plan 9.1, and only for the Phase 2 flag group: the person's difficulty and the
+   * session settings that go with it. Absent means the Phase 1 request, unchanged,
+   * so nobody outside the group hears a different coach.
+   */
+  phase2?: { difficulty: number };
 }
+
+/** The session settings from 9.1. Tuned at G0; if the API refuses a field, remove it and record that. */
+export const PHASE2_AUDIO_CONFIG = {
+  vad_mode: "auto",
+  end_of_speech_sensitivity: "low",
+  silence_duration_ms: 1200,
+} as const;
 
 /**
  * Two app messages sent as ordinary text input during a call (plan 9.1). They
@@ -81,14 +100,20 @@ export function buildGeminiInteractionRequest({
   model,
   voice = GEMINI_DEFAULT_VOICE,
   language = GEMINI_DEFAULT_LANGUAGE,
+  phase2,
 }: GeminiInteractionInput): GeminiInteractionRequest {
+  const instructions = phase2
+    ? buildInstructions(scene, tutorStyle, { difficulty: phase2.difficulty })
+    : buildInstructions(scene, tutorStyle);
+
   return {
     model,
     store: false,
-    system_instruction: buildInstructions(scene, tutorStyle),
+    system_instruction: instructions,
     generation_config: {
       thinking_level: "low",
       speech_config: [{ voice, language }],
+      ...(phase2 ? { audio_config: PHASE2_AUDIO_CONFIG } : {}),
     },
   };
 }
