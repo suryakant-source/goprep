@@ -11,6 +11,13 @@ import {
 } from "@/lib/realtime/callMachine";
 import { connectToGemini, openMicrophone, type LiveCall } from "@/lib/realtime/connect";
 import { LiveTranscript } from "@/lib/realtime/liveTranscript";
+import { KICKOFF_TEXT, WRAP_UP_TEXT } from "@/lib/realtime/gemini";
+import {
+  attachSpeechMeter,
+  createLevelProbe,
+  type LevelProbe,
+  type SpeechMeterHandle,
+} from "@/lib/realtime/speechMeter";
 import { readTokenResponse } from "@/lib/realtime/tokenResponse";
 import { AUDIO_CONSENT_CHECKBOX_LABEL, AUDIO_CONSENT_TEXT } from "@/shared/consent";
 import type { CompleteCallRequest, Scene, TokenResponse, TutorStyle } from "@/shared/types";
@@ -64,6 +71,11 @@ export function CallClient({
   const wrapUpSentRef = useRef(false);
   const hardStopSentRef = useRef(false);
   const eventsSeenRef = useRef(0);
+  const meterRef = useRef<SpeechMeterHandle | null>(null);
+  const remoteProbeRef = useRef<LevelProbe | null>(null);
+  const speakingMsRef = useRef(0);
+  const kickoffTimerRef = useRef<number | null>(null);
+  const wrapUpTextSentRef = useRef(false);
 
   const totalSeconds = scene.minutes * 60;
   const wrapUpAfter = wrapUpAtSeconds(scene.minutes);
@@ -81,6 +93,16 @@ export function CallClient({
   }, [scene.persona.name]);
 
   const hangUp = useCallback(() => {
+    // Read the meter before it is stopped: the saved call reports what was measured.
+    speakingMsRef.current = meterRef.current?.meter.speakingMs ?? speakingMsRef.current;
+    meterRef.current?.stop();
+    meterRef.current = null;
+    remoteProbeRef.current?.stop();
+    remoteProbeRef.current = null;
+    if (kickoffTimerRef.current !== null) {
+      window.clearTimeout(kickoffTimerRef.current);
+      kickoffTimerRef.current = null;
+    }
     const session = sessionRef.current;
     sessionRef.current = null;
     if (session) {
@@ -106,9 +128,8 @@ export function CallClient({
       const body: CompleteCallRequest = {
         transcript: live.toTranscript(),
         durationSec: Math.round((Date.now() - startedAt) / 1000),
-        // Speaking time is measured from the microphone in P0-2; until then the
-        // report's words-per-minute stays empty rather than guessing a number.
-        userSpeakingMs: 0,
+        // Measured from the microphone every 50 ms, not from a provider event.
+        userSpeakingMs: speakingMsRef.current,
         endedBy,
         eventsSeen: eventsSeenRef.current,
       };
@@ -229,6 +250,26 @@ export function CallClient({
       });
       sessionRef.current = session;
       startedAtRef.current = Date.now();
+
+      // Speaking time, and the coach's own level so a call on speakers does not
+      // count the coach as the learner. A browser without Web Audio keeps working:
+      // words per minute is simply empty.
+      try {
+        const remote = session.remoteStream();
+        if (remote) remoteProbeRef.current = createLevelProbe(remote);
+        meterRef.current = attachSpeechMeter(stream, () => {
+          const probe = remoteProbeRef.current;
+          return probe ? probe.level() > 0.01 : false;
+        });
+      } catch {
+        meterRef.current = null;
+      }
+
+      // If nothing has arrived after 1.5 s the coach has not started; ask it to.
+      kickoffTimerRef.current = window.setTimeout(() => {
+        kickoffTimerRef.current = null;
+        if (eventsSeenRef.current === 0) void sessionRef.current?.sendText(KICKOFF_TEXT);
+      }, 1500);
       dispatch({ type: "CONNECTED" });
     } catch {
       setNotice("The voice service did not answer. Check your connection and try again.");
@@ -257,6 +298,11 @@ export function CallClient({
       if (!wrapUpSentRef.current && elapsed >= wrapUpAfter) {
         wrapUpSentRef.current = true;
         dispatch({ type: "WRAP_UP_DUE" });
+        // The coach cannot see a clock; this is the only warning it gets.
+        if (!wrapUpTextSentRef.current) {
+          wrapUpTextSentRef.current = true;
+          void sessionRef.current?.sendText(WRAP_UP_TEXT);
+        }
       }
       if (!hardStopSentRef.current && elapsed >= hardStopAfter) {
         hardStopSentRef.current = true;

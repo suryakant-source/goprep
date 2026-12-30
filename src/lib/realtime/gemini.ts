@@ -48,6 +48,15 @@ export interface GeminiInteractionInput {
   language?: string;
 }
 
+/**
+ * Two app messages sent as ordinary text input during a call (plan 9.1). They
+ * exist because the model cannot see a clock: without the first, a silent start
+ * can sit there; without the second, a call ends mid-sentence.
+ */
+export const KICKOFF_TEXT = "[App: The call has started. Say your opening line now.]";
+export const WRAP_UP_TEXT =
+  "[App: 30 seconds are left. Finish your point, thank them in one sentence, and stop asking questions.]";
+
 export const GEMINI_DEFAULT_VOICE = "Fola";
 export const GEMINI_DEFAULT_LANGUAGE = "en-US";
 

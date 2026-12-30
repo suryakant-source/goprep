@@ -75,6 +75,10 @@ export function callReducer(snapshot: CallSnapshot, event: CallEvent): CallSnaps
       return state === "connection_lost" ? { state: "connecting", keepTranscript: true } : snapshot;
 
     case "END_TAPPED":
+      // Cancel before the call is live: back to the start, with nothing to save.
+      if (state === "requesting_mic" || state === "connecting") {
+        return { state: "idle", keepTranscript: false };
+      }
       if (state === "live" || state === "wrapping_up") {
         return { state: "saving", endedBy: "user", keepTranscript: true };
       }
