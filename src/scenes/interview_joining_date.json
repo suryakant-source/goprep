@@ -1,0 +1,39 @@
+{
+  "id": "interview_joining_date",
+  "track": "interview",
+  "title": "Notice and Joining Date",
+  "task": "State your notice period, propose a date, and ask what you need to bring.",
+  "minutes": 3,
+  "persona": {
+    "name": "Pooja",
+    "role": "HR executive at a services company in Kolkata"
+  },
+  "scenario": "The offer is being written and Pooja needs the practical details: when you can start, and what documents she should collect. Short, specific answers make this easy for both of you.",
+  "openingLine": "We would like to send the offer today. When can you join us?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "State your notice period",
+      "starterPhrases": [
+        "My notice period is...",
+        "I need to serve..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Propose a joining date",
+      "starterPhrases": [
+        "I can join on...",
+        "If that works, my first day would be..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Ask what documents are needed",
+      "starterPhrases": [
+        "What documents should I bring on the first day?",
+        "Is there anything you need from me before joining?"
+      ]
+    }
+  ]
+}

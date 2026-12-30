@@ -1,0 +1,39 @@
+{
+  "id": "interview_salary_talk",
+  "track": "interview",
+  "title": "Salary Talk",
+  "task": "Give a number, hear a lower one, and talk about the whole package.",
+  "minutes": 4,
+  "persona": {
+    "name": "Arvind",
+    "role": "HR manager at an engineering firm in Coimbatore"
+  },
+  "scenario": "You have cleared the interviews and this is the money conversation. Arvind has a budget and expects you to name a figure first. He will push once to see how you handle it.",
+  "openingLine": "We are happy with the interviews. Before we make the offer, what are your salary expectations?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Give a range with a reason",
+      "starterPhrases": [
+        "Based on my experience and the market, I am looking at...",
+        "I was thinking somewhere between..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Respond to a lower number",
+      "starterPhrases": [
+        "I understand the budget. Given my... could we...",
+        "That is a little below what I expected, because..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Ask about the full package",
+      "starterPhrases": [
+        "Could you tell me what the full package includes?",
+        "Beyond the base, is there...?"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "interview_first_round",
+  "track": "interview",
+  "title": "The First Round",
+  "task": "Get through a first-round screening call with an HR lead.",
+  "minutes": 5,
+  "persona": {
+    "name": "Anita",
+    "role": "HR lead at an IT services company in Bengaluru"
+  },
+  "scenario": "This is the first of three rounds. Anita has twenty minutes and a checklist: she wants to hear how you present yourself, how you handle something unexpected, and whether you actually want the job.",
+  "openingLine": "Thanks for making the time. Before the details, tell me a little about yourself - under a minute, if you can?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Introduce yourself in under a minute",
+      "starterPhrases": [
+        "I am a... with about...",
+        "I have been working on..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Answer one surprise question",
+      "starterPhrases": [
+        "That is a good question - I would say...",
+        "Let me think about that for a second..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Close with interest in the role",
+      "starterPhrases": [
+        "What I like about this role is...",
+        "I would be glad to take this forward because..."
+      ]
+    }
+  ]
+}

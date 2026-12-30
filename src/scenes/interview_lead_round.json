@@ -1,0 +1,39 @@
+{
+  "id": "interview_lead_round",
+  "track": "interview",
+  "title": "The Team Lead Round",
+  "task": "Explain a project to a non-expert, defend a choice, and admit one thing.",
+  "minutes": 5,
+  "persona": {
+    "name": "Sneha",
+    "role": "engineering manager who does not work on your team"
+  },
+  "scenario": "Sneha is the final technical gate before an offer. She will not read your code; she wants to see whether you can explain your work to someone outside it, and whether you can defend a decision without getting defensive.",
+  "openingLine": "I am not from your team, so explain your last big project to me as if I know nothing about it. What was it?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Explain a project to a non-expert",
+      "starterPhrases": [
+        "The project was about...",
+        "In simple terms, we built..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Defend one choice you made",
+      "starterPhrases": [
+        "We chose that because...",
+        "The reason I decided that was..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Admit one thing you would do differently",
+      "starterPhrases": [
+        "If I did it again, I would...",
+        "One thing I got wrong was..."
+      ]
+    }
+  ]
+}

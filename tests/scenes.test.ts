@@ -3,8 +3,9 @@ import { getScene, listScenes, scenes } from "@/lib/scenes";
 import { SceneSchema } from "@/shared/schemas";
 
 describe("scene files", () => {
-  it("has exactly 8 scenes", () => {
-    expect(scenes).toHaveLength(8);
+  it("has every catalogue scene on disk", () => {
+    // 8 from Phase 1, plus the interview track's twelve new rooms. B4 finishes at 48.
+    expect(scenes).toHaveLength(20);
   });
 
   it("validates every scene against the shared schema", () => {
