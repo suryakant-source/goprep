@@ -1,0 +1,39 @@
+{
+  "id": "office_report_mistake",
+  "track": "office",
+  "title": "Own a Mistake",
+  "task": "Tell your manager what went wrong, what it cost, and how you will fix it.",
+  "minutes": 4,
+  "persona": {
+    "name": "Deepa",
+    "role": "manager who has just seen the client email"
+  },
+  "scenario": "A report you sent had the wrong numbers and the client noticed. Deepa has called you over. She is calm, and she wants the facts and a plan, not an apology.",
+  "openingLine": "The client emailed about the figures in Tuesday's report. What happened?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Say what went wrong",
+      "starterPhrases": [
+        "I sent the wrong figures because...",
+        "The mistake was in..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Say the effect",
+      "starterPhrases": [
+        "Because of that, the client...",
+        "The impact is that..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Say how you will fix it",
+      "starterPhrases": [
+        "I have already...",
+        "My plan is to..."
+      ]
+    }
+  ]
+}

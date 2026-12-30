@@ -1,0 +1,39 @@
+{
+  "id": "interview_questions_for_them",
+  "track": "interview",
+  "title": "Your Questions",
+  "task": "Ask the interviewer three good questions of your own.",
+  "minutes": 3,
+  "persona": {
+    "name": "Nisha",
+    "role": "hiring manager at a fintech company in Gurugram"
+  },
+  "scenario": "Nisha has finished her questions and turns the floor to you. Most candidates say 'nothing for now'. She is judging whether you are actually interested in this team or just in any job.",
+  "openingLine": "That is everything from my side. What would you like to ask me?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Ask about the team",
+      "starterPhrases": [
+        "Could you tell me about the team I would...",
+        "How is the team organised around..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Ask how success is measured",
+      "starterPhrases": [
+        "How would you measure whether I am doing well in the first six months?",
+        "What does a good first quarter look like for this role?"
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Ask about next steps",
+      "starterPhrases": [
+        "What are the next steps from here?",
+        "When should I expect to hear back?"
+      ]
+    }
+  ]
+}

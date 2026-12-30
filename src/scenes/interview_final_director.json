@@ -1,0 +1,39 @@
+{
+  "id": "interview_final_director",
+  "track": "interview",
+  "title": "Final Round with the Director",
+  "task": "Close the last round with a director who has one doubt about you.",
+  "minutes": 5,
+  "persona": {
+    "name": "Mr. Rao",
+    "role": "director who has run the department for eleven years"
+  },
+  "scenario": "Mr. Rao meets every hire for the last ten minutes. He has one concern from the panel notes - that your experience is a little thin for the scope - and he will say so directly. How you answer decides the offer.",
+  "openingLine": "I have read the panel notes. My one worry is that you have not handled work at this scale before. Why should we pick you?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Say why they should pick you",
+      "starterPhrases": [
+        "What I bring is...",
+        "The reason I would be a good fit is..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Handle a doubt about your experience",
+      "starterPhrases": [
+        "That is fair. What I would say is...",
+        "I have not done exactly that, but..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "End the meeting well",
+      "starterPhrases": [
+        "Thank you for the time today. Is there anything else I can clarify?",
+        "I would be glad to join and start on..."
+      ]
+    }
+  ]
+}

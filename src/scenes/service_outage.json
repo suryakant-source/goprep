@@ -1,0 +1,39 @@
+{
+  "id": "service_outage",
+  "track": "service",
+  "title": "The Outage",
+  "task": "Tell a business customer about an outage you cannot fix yet.",
+  "minutes": 4,
+  "persona": {
+    "name": "Mr. Reddy",
+    "role": "shop owner whose card machine is down"
+  },
+  "scenario": "Mr. Reddy's card machine has been down for an hour and customers are leaving. You cannot fix it from here; you can tell him what is happening and when you will call back.",
+  "openingLine": "My card machine is dead and I am losing customers. What is going on?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Admit the problem",
+      "starterPhrases": [
+        "There is an outage on our side, and I am sorry.",
+        "The problem is ours, not yours."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Say what is being done",
+      "starterPhrases": [
+        "Our engineers are...",
+        "It is being fixed now, and..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Promise an update time",
+      "starterPhrases": [
+        "I will call you at... with an update.",
+        "You will hear from me by..."
+      ]
+    }
+  ]
+}

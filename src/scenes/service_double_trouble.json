@@ -1,0 +1,39 @@
+{
+  "id": "service_double_trouble",
+  "track": "service",
+  "title": "Double Trouble",
+  "task": "Handle two problems in one call without dropping either.",
+  "minutes": 5,
+  "persona": {
+    "name": "Mrs. Nair",
+    "role": "customer with a wrong item and a missing refund"
+  },
+  "scenario": "Mrs. Nair has two problems: the wrong size arrived, and the refund from her last return never came. She will jump between them. You need to hold both and finish both.",
+  "openingLine": "First you sent the wrong size, and now my old refund is also missing. What are you going to do about it?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Handle two problems in order",
+      "starterPhrases": [
+        "Let us take them one at a time. First,...",
+        "I have written both down:..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Stay calm when interrupted",
+      "starterPhrases": [
+        "That is fair - let me finish this one and then...",
+        "I am noting that, and I will come to it."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Sum up both fixes",
+      "starterPhrases": [
+        "So, two things: ... and ...",
+        "To summarise what I have done:..."
+      ]
+    }
+  ]
+}

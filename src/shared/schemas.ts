@@ -8,7 +8,7 @@ import { z } from "zod";
  * after parsing.
  */
 
-export const TrackSchema = z.enum(["interview", "office", "service"]);
+export const TrackSchema = z.enum(["interview", "office", "service", "placement"]);
 export const TutorStyleSchema = z.enum(["kind", "strict"]);
 export const SpeakerSchema = z.enum(["user", "ai"]);
 export const CallStatusSchema = z.enum(["started", "completed", "failed"]);

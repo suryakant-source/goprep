@@ -1,0 +1,39 @@
+{
+  "id": "interview_strength_weakness",
+  "track": "interview",
+  "title": "Strengths and Weaknesses",
+  "task": "Give a strength with proof and a weakness you are actually working on.",
+  "minutes": 4,
+  "persona": {
+    "name": "Imran",
+    "role": "HR partner at a retail chain in Delhi"
+  },
+  "scenario": "Imran has interviewed forty people this month. He stops listening at the word 'perfectionist', so he asks for evidence: something you did that shows the strength, and something real about the weakness.",
+  "openingLine": "Let us start with a strength. What are you good at, and what proves it?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Give one strength with proof",
+      "starterPhrases": [
+        "I am good at... For example, at my last job...",
+        "One thing I do well is... A recent example is..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Give one real weakness",
+      "starterPhrases": [
+        "I still struggle with...",
+        "Something I am not good at yet is..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Say how you are working on it",
+      "starterPhrases": [
+        "To improve, I have started...",
+        "What has helped is..."
+      ]
+    }
+  ]
+}

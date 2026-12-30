@@ -1,0 +1,39 @@
+{
+  "id": "service_offer_alternative",
+  "track": "service",
+  "title": "Offer an Alternative",
+  "task": "Say it is not available, then offer something that works.",
+  "minutes": 4,
+  "persona": {
+    "name": "Alisha",
+    "role": "customer who wants a specific model today"
+  },
+  "scenario": "The model Alisha wants is out of stock until next week. She needs it for a trip on Friday. There is a similar model on the shelf that costs a little more.",
+  "openingLine": "I need that model today. I am travelling on Friday - do you have it?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Say it is not available",
+      "starterPhrases": [
+        "I am sorry, that model is out of stock until...",
+        "We do not have that one today."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Suggest another option",
+      "starterPhrases": [
+        "We do have... which is close to it.",
+        "Would you like to see...?"
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Explain the difference",
+      "starterPhrases": [
+        "The difference is...",
+        "This one has... instead of..."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "office_client_status",
+  "track": "office",
+  "title": "Client Status Call",
+  "task": "Give a client one good and one bad piece of news, then agree next steps.",
+  "minutes": 5,
+  "persona": {
+    "name": "Mr. Thomas",
+    "role": "client who has a board meeting on Friday"
+  },
+  "scenario": "The project is late on one module and ahead on another. Mr. Thomas has heard the timeline slipped and wants to know what he can tell his board. He will push for a date.",
+  "openingLine": "I have my board meeting on Friday. Where exactly are we?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Give good news and bad news",
+      "starterPhrases": [
+        "The good news is... The part that has slipped is...",
+        "We are ahead on... but behind on..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Answer a worried question",
+      "starterPhrases": [
+        "I understand the concern. What I can commit to is...",
+        "The reason for the delay is... and it is now fixed"
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Agree next steps",
+      "starterPhrases": [
+        "By Friday we will...",
+        "Shall we agree that I send you... every week?"
+      ]
+    }
+  ]
+}

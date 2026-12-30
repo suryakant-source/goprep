@@ -1,0 +1,39 @@
+{
+  "id": "service_first_hello",
+  "track": "service",
+  "title": "The First Hello",
+  "task": "Open a support call: greet, get the order number, repeat the problem.",
+  "minutes": 3,
+  "persona": {
+    "name": "Mrs. Das",
+    "role": "caller who is not sure which department she needs"
+  },
+  "scenario": "You answer the support line for an online store. Mrs. Das has an order that arrived damaged and she is not sure what to say first. Your first thirty seconds decide whether the call goes well.",
+  "openingLine": "Hello? Is this the right number for order problems?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Greet and offer help",
+      "starterPhrases": [
+        "Good morning, you have reached... How can I help you today?",
+        "Hello, this is the support line. What can I do for you?"
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Ask for the order number",
+      "starterPhrases": [
+        "Could you give me your order number, please?",
+        "Do you have the order number with you?"
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Repeat the problem back",
+      "starterPhrases": [
+        "So if I understand correctly, you...",
+        "Let me make sure I have this right:..."
+      ]
+    }
+  ]
+}

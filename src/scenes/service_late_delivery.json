@@ -1,0 +1,39 @@
+{
+  "id": "service_late_delivery",
+  "track": "service",
+  "title": "Late Delivery",
+  "task": "Say sorry, give the new time, offer a next step.",
+  "minutes": 4,
+  "persona": {
+    "name": "Fatima",
+    "role": "customer waiting for a medicine delivery"
+  },
+  "scenario": "A medicine order was promised by noon and it is now four. Fatima is worried rather than angry. The delivery is genuinely stuck and you have a new time.",
+  "openingLine": "The order was supposed to come at twelve. It is four now - where is it?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Say sorry for the delay",
+      "starterPhrases": [
+        "I am sorry - the order is late and I understand why that worries you.",
+        "I apologise for the delay."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Give the new time",
+      "starterPhrases": [
+        "The new delivery time is...",
+        "The rider will reach you by..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Offer a next step",
+      "starterPhrases": [
+        "If it has not arrived by then, I will...",
+        "I can also..."
+      ]
+    }
+  ]
+}

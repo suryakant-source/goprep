@@ -1,0 +1,39 @@
+{
+  "id": "service_busy_morning",
+  "track": "service",
+  "title": "A Busy Morning",
+  "task": "Handle an impatient caller when the queue is long.",
+  "minutes": 5,
+  "persona": {
+    "name": "Mr. Pillai",
+    "role": "caller who has been on hold for eleven minutes"
+  },
+  "scenario": "It is Monday morning, the queue is at eleven minutes, and Mr. Pillai is already annoyed before you speak. He has a real problem underneath the anger: a payment taken twice.",
+  "openingLine": "Finally! Do you know how long I have been waiting?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Apologise for the wait",
+      "starterPhrases": [
+        "I am sorry you had to wait so long.",
+        "Thank you for holding - I know that was a long wait."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Find the real problem",
+      "starterPhrases": [
+        "Let me fix that for you. Can you tell me what happened?",
+        "So the payment went through twice?"
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Close with a clear promise",
+      "starterPhrases": [
+        "You will see the refund within...",
+        "I will call you back by... if it has not appeared."
+      ]
+    }
+  ]
+}

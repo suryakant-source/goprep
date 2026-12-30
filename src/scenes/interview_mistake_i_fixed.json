@@ -1,0 +1,39 @@
+{
+  "id": "interview_mistake_i_fixed",
+  "track": "interview",
+  "title": "A Mistake I Fixed",
+  "task": "Describe a real mistake and what you changed because of it.",
+  "minutes": 4,
+  "persona": {
+    "name": "Farah",
+    "role": "team manager at a healthcare startup in Hyderabad"
+  },
+  "scenario": "Farah is hiring someone she will trust with client work. She has heard too many answers that turn a mistake into a humblebrag, so she asks for one that actually cost something.",
+  "openingLine": "Tell me about a mistake you made at work - one that mattered. What happened?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Describe the mistake plainly",
+      "starterPhrases": [
+        "I made a mistake when I...",
+        "The error was that I..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Say what you did next",
+      "starterPhrases": [
+        "As soon as I realised, I...",
+        "I told my manager and then..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Say what you changed after",
+      "starterPhrases": [
+        "Since then I always...",
+        "What I do differently now is..."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "interview_gap_or_low_marks",
+  "track": "interview",
+  "title": "The Awkward Question",
+  "task": "Explain a gap in your CV or a weak result without losing confidence.",
+  "minutes": 4,
+  "persona": {
+    "name": "Lata",
+    "role": "recruiter at a staffing firm in Noida"
+  },
+  "scenario": "Your CV has a gap, and Lata has already noticed it. She is not hostile, but she will not move on until you say something believable. This is the question most candidates fumble.",
+  "openingLine": "I see a gap here of about eight months. What were you doing in that time?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Explain a gap or low result calmly",
+      "starterPhrases": [
+        "During that time I...",
+        "The reason was that..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Say what you did in that time",
+      "starterPhrases": [
+        "I used the time to...",
+        "I also finished..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Bring it back to the role",
+      "starterPhrases": [
+        "That is actually why this role fits me...",
+        "What I learned there helps here because..."
+      ]
+    }
+  ]
+}

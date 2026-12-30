@@ -1,0 +1,39 @@
+{
+  "id": "service_honest_upsell",
+  "track": "service",
+  "title": "An Honest Upsell",
+  "task": "Suggest one upgrade that fits, and accept a no.",
+  "minutes": 4,
+  "persona": {
+    "name": "Varun",
+    "role": "customer buying a laptop for his daughter"
+  },
+  "scenario": "Varun has chosen a laptop at the bottom of the range. There is an upgrade that would genuinely suit a student better, and one that would not. He may say no.",
+  "openingLine": "I will take this one. It is for my daughter, for college - is it the right one for that?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Ask what they need",
+      "starterPhrases": [
+        "What will she use it for mostly?",
+        "Does she need it for... or mainly...?"
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Suggest one upgrade that fits",
+      "starterPhrases": [
+        "For that, the next model is better because...",
+        "One thing worth considering is..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Accept a no politely",
+      "starterPhrases": [
+        "That is completely fine.",
+        "Of course - the one you chose is a good machine too."
+      ]
+    }
+  ]
+}

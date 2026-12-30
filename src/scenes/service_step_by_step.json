@@ -1,0 +1,39 @@
+{
+  "id": "service_step_by_step",
+  "track": "service",
+  "title": "Step by Step",
+  "task": "Talk someone through a fix one step at a time.",
+  "minutes": 4,
+  "persona": {
+    "name": "Mr. Bose",
+    "role": "customer who is not comfortable with phones"
+  },
+  "scenario": "Mr. Bose cannot find a setting on his phone and is embarrassed about it. Long instructions lose him; one step at a time works.",
+  "openingLine": "I am not good with these things. Can you tell me slowly?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Give one step at a time",
+      "starterPhrases": [
+        "First, tap on...",
+        "Now, on your screen, do you see...?"
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Check each step worked",
+      "starterPhrases": [
+        "Did that work?",
+        "What do you see now?"
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Use simple words",
+      "starterPhrases": [
+        "The little icon at the top...",
+        "Press the button that says..."
+      ]
+    }
+  ]
+}

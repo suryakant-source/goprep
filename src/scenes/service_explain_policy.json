@@ -1,0 +1,39 @@
+{
+  "id": "service_explain_policy",
+  "track": "service",
+  "title": "Explain a Policy",
+  "task": "Say no to a request while staying helpful.",
+  "minutes": 4,
+  "persona": {
+    "name": "Ritu",
+    "role": "customer asking for a refund outside the window"
+  },
+  "scenario": "Ritu bought a course eleven days ago and the refund window is seven days. She is polite but firm, and she has read the policy differently. You cannot refund; you can do two other things.",
+  "openingLine": "I want a refund. I have not even started the course - can you do that?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "State the rule simply",
+      "starterPhrases": [
+        "Our refund window is...",
+        "The policy allows a refund within..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Give the reason",
+      "starterPhrases": [
+        "The reason is that...",
+        "We set it that way because..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Offer what is possible",
+      "starterPhrases": [
+        "What I can do is...",
+        "Two things I can offer are..."
+      ]
+    }
+  ]
+}

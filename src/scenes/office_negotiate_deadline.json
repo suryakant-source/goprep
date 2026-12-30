@@ -1,0 +1,39 @@
+{
+  "id": "office_negotiate_deadline",
+  "track": "office",
+  "title": "Negotiate a Deadline",
+  "task": "Push a deadline back without sounding like you are making excuses.",
+  "minutes": 4,
+  "persona": {
+    "name": "Suresh",
+    "role": "product manager who has promised the date to a customer"
+  },
+  "scenario": "The date is Friday and the work is not ready. Suresh has already told the customer. He needs a new date he can defend and something he gets in return.",
+  "openingLine": "We promised the customer Friday. Are we going to make it?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Say why the date does not work",
+      "starterPhrases": [
+        "We will not make Friday because...",
+        "The testing alone needs..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Offer a trade",
+      "starterPhrases": [
+        "If we drop... we can still deliver on Friday.",
+        "What I can do is..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Confirm what was agreed",
+      "starterPhrases": [
+        "So we agree that...",
+        "Just to confirm, I will... and you will..."
+      ]
+    }
+  ]
+}

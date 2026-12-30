@@ -7,6 +7,9 @@ export const TRACK_TITLES: Record<Track, string> = {
   interview: "Interview",
   office: "Office",
   service: "Customer service",
+  // The placement call is offered on its own at the start; it never appears in a
+  // group, and it is here only so the record is complete.
+  placement: "Placement",
 };
 
 export interface SceneGroup {

@@ -1,0 +1,39 @@
+{
+  "id": "office_say_no",
+  "track": "office",
+  "title": "Say No Politely",
+  "task": "Turn down extra work without damaging the relationship.",
+  "minutes": 4,
+  "persona": {
+    "name": "Rahul",
+    "role": "colleague from another team who needs a favour today"
+  },
+  "scenario": "Rahul wants you to take on part of his report because his team is short-staffed. You already have a deadline this evening. He will accept a no if it comes with a reason and an alternative.",
+  "openingLine": "Hey, could you take the vendor section of my report tonight?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Turn down extra work",
+      "starterPhrases": [
+        "I am not able to take that on today, because...",
+        "I would like to help, but..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Give a reason",
+      "starterPhrases": [
+        "I am finishing... by six today.",
+        "My own deadline is..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Offer another option",
+      "starterPhrases": [
+        "What I can do is...",
+        "If it can wait until tomorrow morning, I could..."
+      ]
+    }
+  ]
+}
