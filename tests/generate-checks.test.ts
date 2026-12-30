@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Scene } from "@/shared/types";
-import { BLOCKED_TOPICS, checkScene, normaliseTitle } from "@/lib/path/generate/checks";
+import { BLOCKED_TOPICS, checkScene, normaliseTitle, type CheckOptions } from "@/lib/path/generate/checks";
 
 const good: Scene = {
   id: "gen_3f2b8c1e-9a4d-4c7b-8e21-5b6a7c8d9e0f",
@@ -19,7 +19,7 @@ const good: Scene = {
   ],
 };
 
-const room = { position: 1, recentTitles: [] };
+const room: CheckOptions = { position: 1, recentTitles: [] };
 const reasonsFor = (scene: unknown, options = room): string[] => {
   const result = checkScene(scene, options);
   return result.ok ? [] : result.reasons;
@@ -110,7 +110,7 @@ describe("rule 5: recent titles", () => {
   });
 
   it("refuses a title from the last 32 lessons", () => {
-    const reasons = reasonsFor(good, { position: 1, recentTitles: ["Your First Stand Up"] });
+    const reasons = reasonsFor(good, { position: 1, recentTitles: ["Your First Standup"] });
     expect(reasons.join(" ")).toMatch(/repeats one of the last 32/);
   });
 
