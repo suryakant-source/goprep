@@ -9,8 +9,8 @@ import {
   INITIAL_CALL,
   wrapUpAtSeconds,
 } from "@/lib/realtime/callMachine";
-import { connectToGemini, openMicrophone, teardownCall } from "@/lib/realtime/connect";
-import { TranscriptAssembler, type RealtimeServerEvent } from "@/lib/realtime/transcript";
+import { connectToGemini, openMicrophone, type LiveCall } from "@/lib/realtime/connect";
+import { LiveTranscript } from "@/lib/realtime/liveTranscript";
 import { readTokenResponse } from "@/lib/realtime/tokenResponse";
 import { AUDIO_CONSENT_CHECKBOX_LABEL, AUDIO_CONSENT_TEXT } from "@/shared/consent";
 import type { CompleteCallRequest, Scene, TokenResponse, TutorStyle } from "@/shared/types";
@@ -31,10 +31,6 @@ import type { CompleteCallRequest, Scene, TokenResponse, TutorStyle } from "@/sh
  */
 
 const CAPTION_TURNS = 4;
-
-interface LiveSession {
-  close?: () => void;
-}
 
 function mmss(totalSeconds: number): string {
   const clamped = Math.max(0, totalSeconds);
@@ -60,9 +56,9 @@ export function CallClient({
   const [hintIndex, setHintIndex] = useState<number | null>(null);
   const [consent, setConsent] = useState(consentAccepted);
 
-  const sessionRef = useRef<LiveSession | null>(null);
+  const sessionRef = useRef<LiveCall | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const assemblerRef = useRef<TranscriptAssembler | null>(null);
+  const liveTranscriptRef = useRef<LiveTranscript | null>(null);
   const callIdRef = useRef<string | null>(null);
   const startedAtRef = useRef<number | null>(null);
   const wrapUpSentRef = useRef(false);
@@ -74,41 +70,45 @@ export function CallClient({
   const hardStopAfter = hardStopAtSeconds(scene.minutes);
 
   const refreshCaptions = useCallback(() => {
-    const assembler = assemblerRef.current;
-    if (!assembler) return;
-    const turns = assembler
-      .toTranscript()
-      .filter((turn) => turn.text.trim().length > 0)
-      .slice(-CAPTION_TURNS)
-      .map((turn) => ({
-        id: turn.itemId,
-        who: turn.speaker === "user" ? "You" : scene.persona.name,
-        text: turn.text,
-      }));
+    const live = liveTranscriptRef.current;
+    if (!live) return;
+    const turns = live.captions(CAPTION_TURNS).map((line) => ({
+      id: line.id,
+      who: line.speaker === "user" ? "You" : scene.persona.name,
+      text: line.text,
+    }));
     setCaptions(turns);
   }, [scene.persona.name]);
 
   const hangUp = useCallback(() => {
-    teardownCall(sessionRef.current, streamRef.current);
+    const session = sessionRef.current;
     sessionRef.current = null;
+    if (session) {
+      // end() completes the interaction on Google's side, then stops the tracks.
+      void session.end();
+    } else {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+    }
     streamRef.current = null;
   }, []);
 
   const saveCall = useCallback(
     async (endedBy: "user" | "timer" | "error") => {
       const callId = callIdRef.current;
-      const assembler = assemblerRef.current;
+      const live = liveTranscriptRef.current;
       const startedAt = startedAtRef.current;
 
-      if (!callId || !assembler || startedAt === null) {
+      if (!callId || !live || startedAt === null) {
         setNotice("The call ended before it started. Nothing to save.");
         return;
       }
 
       const body: CompleteCallRequest = {
-        transcript: assembler.toTranscript(),
+        transcript: live.toTranscript(),
         durationSec: Math.round((Date.now() - startedAt) / 1000),
-        userSpeakingMs: assembler.userSpeakingMs,
+        // Speaking time is measured from the microphone in P0-2; until then the
+        // report's words-per-minute stays empty rather than guessing a number.
+        userSpeakingMs: 0,
         endedBy,
         eventsSeen: eventsSeenRef.current,
       };
@@ -165,7 +165,7 @@ export function CallClient({
       }
     }
     dispatch({ type: "START" });
-    assemblerRef.current = new TranscriptAssembler();
+    liveTranscriptRef.current = new LiveTranscript();
 
     let stream: MediaStream;
     try {
@@ -218,11 +218,16 @@ export function CallClient({
         audioElement: audio,
         onServerEvent: (event) => {
           eventsSeenRef.current += 1;
-          assemblerRef.current?.handleEvent(event as RealtimeServerEvent);
+          liveTranscriptRef.current?.handle(event);
           refreshCaptions();
         },
+        onClosed: (reason) => {
+          // The reducer ignores both of these once the call is saving, so a normal
+          // ending is not reported as a lost line.
+          dispatch({ type: reason === "completed" ? "END_TAPPED" : "CONNECTION_LOST" });
+        },
       });
-      sessionRef.current = session as LiveSession;
+      sessionRef.current = session;
       startedAtRef.current = Date.now();
       dispatch({ type: "CONNECTED" });
     } catch {
