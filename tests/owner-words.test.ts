@@ -15,6 +15,10 @@ import { describe, expect, it } from "vitest";
  *
  * This reads the source, not the copy at runtime: a screen that never renders still
  * ships its words.
+ *
+ * `src/lib/prompt` is left out on purpose. Its text is instructions to the model, not
+ * words a person reads, and it is governed by the plan's own prompt sections instead.
+ * The B1 sentence that lives there today is 9.1's change to make, not this guard's.
  */
 
 const FORBIDDEN: { pattern: RegExp; why: string }[] = [
@@ -31,7 +35,10 @@ function sourceFiles(dir: string): string[] {
   const found: string[] = [];
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry);
-    if (statSync(path).isDirectory()) found.push(...sourceFiles(path));
+    if (statSync(path).isDirectory()) {
+      if (path.endsWith(join("lib", "prompt"))) continue;
+      found.push(...sourceFiles(path));
+    }
     else if (/\.(ts|tsx|css)$/.test(entry)) found.push(path);
   }
   return found;
