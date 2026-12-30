@@ -1,12 +1,12 @@
 import type { Speaker, TranscriptTurn } from "@/shared/types";
 
 /**
- * Transcript assembler (plan section 8.4). Pure: no browser APIs, no timers of
- * its own - the clock is injected so speaking time is testable.
+ * The OpenAI-shaped transcript assembler (plan section 8.4). Pure: no browser
+ * APIs, no timers of its own - the clock is injected so speaking time is testable.
  *
- * Field names on the events (`item_id`, `transcript`, `delta`) are the ones the
- * plan expects; task D1 confirms them against raw events on the first live call
- * and this table is updated if they differ.
+ * This is the `openai` provider's path, kept behind the provider switch. The
+ * `gemini` provider no longer comes through here: the Live Interactions API sends
+ * `output.transcript.*` events, which `liveTranscript.ts` reads (Phase 2, P0-1).
  */
 
 export interface RealtimeServerEvent {
@@ -22,15 +22,6 @@ interface ItemState {
 
 const COULD_NOT_TRANSCRIBE = "[could not transcribe]";
 
-function transcriptionText(value: unknown): string | null {
-  if (typeof value === "string") return value.trim() || null;
-  if (typeof value === "object" && value !== null) {
-    const text = (value as { text?: unknown }).text;
-    if (typeof text === "string" && text.trim().length > 0) return text.trim();
-  }
-  return null;
-}
-
 function asString(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
@@ -44,8 +35,6 @@ export class TranscriptAssembler {
   private readonly items = new Map<string, ItemState>();
   private readonly now: () => number;
   private speechStart: number | null = null;
-  private geminiUserSeq = 0;
-  private geminiAiSeq = 0;
   private speakingMs = 0;
 
   constructor(now: () => number = () => Date.now()) {
@@ -69,14 +58,6 @@ export class TranscriptAssembler {
   }
 
   handleEvent(event: RealtimeServerEvent): void {
-    // Gemini Live delivers everything inside `serverContent`, with transcriptions
-    // as objects rather than the OpenAI-shaped delta events below. Both are handled
-    // because the provider is a switch, not a rewrite.
-    if (event.type === "serverContent" || event.type === "server_content") {
-      this.onServerContent(event);
-      return;
-    }
-
     switch (event.type) {
       case "conversation.item.added":
         this.onItemAdded(event);
@@ -110,39 +91,6 @@ export class TranscriptAssembler {
         // in the table is ignored.
         return;
     }
-  }
-
-  /**
-   * Gemini's streamed turn. `inputTranscription` is the user, `outputTranscription`
-   * is the coach, each `{ text, finished }`; `turnComplete` ends the exchange.
-   *
-   * Gemini does not give per-turn ids, so they are synthesised from the turn
-   * counters. An interim transcription that is later replaced would duplicate text,
-   * so text is appended only when the chunk is new.
-   */
-  private onServerContent(event: RealtimeServerEvent): void {
-    const userText = transcriptionText(event.inputTranscription ?? event.input_transcription);
-    if (userText) this.appendGemini("user", userText);
-
-    const aiText = transcriptionText(event.outputTranscription ?? event.output_transcription);
-    if (aiText) this.appendGemini("ai", aiText);
-
-    if (event.turnComplete === true || event.turn_complete === true) {
-      this.geminiUserSeq += 1;
-      this.geminiAiSeq += 1;
-    }
-  }
-
-  private appendGemini(speaker: Speaker, text: string): void {
-    const seq = speaker === "user" ? this.geminiUserSeq : this.geminiAiSeq;
-    const id = `${speaker === "user" ? "u" : "a"}${seq}`;
-    const existing = this.items.get(id);
-    if (existing) {
-      existing.text = existing.text.length === 0 ? text : `${existing.text} ${text}`;
-      return;
-    }
-    this.items.set(id, { speaker, text, partial: "" });
-    this.order.push(id);
   }
 
   toTranscript(): TranscriptTurn[] {
