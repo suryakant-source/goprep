@@ -8,7 +8,7 @@ const transcript: TranscriptTurn[] = [
   { itemId: "tr_1", speaker: "user", text: "Actually it is late, the testing got delayed because of one bug", order: 1 },
   { itemId: "tr_2", speaker: "ai", text: "When will it be ready?", order: 2 },
   { itemId: "tr_3", speaker: "user", text: "I think Thursday, and I will send you a note tomorrow morning", order: 3 },
-  { itemId: "tr_4", speaker: "ai", text: "What do you need from me?", order: 4 },
+  { itemId: "tr_4", speaker: "user", text: "The client is asking me every day for a date", order: 4 },
   { itemId: "tr_5", speaker: "user", text: "I am working on this since Monday and the fix is nearly done", order: 5 },
 ];
 
