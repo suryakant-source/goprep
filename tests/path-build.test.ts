@@ -7,7 +7,7 @@ import {
   nextBuildings,
   nextLesson,
   openLesson,
-} from "./build";
+} from "@/lib/path/build";
 
 describe("catalogueBuilding", () => {
   it("gives sixteen lessons with exactly one open", () => {
