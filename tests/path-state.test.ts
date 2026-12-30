@@ -17,6 +17,15 @@ function building(): PathLesson[] {
   }));
 }
 
+/**
+ * A generated season: floor 1 is there, floors 2 to 4 are generated later (7.2
+ * steps 3 and 4). A catalogue season has all sixteen at once, which is the other
+ * fixture below.
+ */
+function generatedStart(): PathLesson[] {
+  return building().filter((lesson) => lesson.chapter === 1);
+}
+
 /** Mark a room done the way a finished call would. */
 function done(lessons: PathLesson[], chapter: number, position: number): PathLesson[] {
   return afterRoomDone(lessons, { chapter, position });
@@ -30,12 +39,12 @@ function floorOf(lessons: PathLesson[], chapter: number): PathLesson[] {
 
 describe("floorIsDue (7.2 step 4)", () => {
   it("is false before position 3 of the floor before is done", () => {
-    const lessons = building();
+    const lessons = generatedStart();
     expect(floorIsDue(lessons, 2)).toBe(false);
   });
 
   it("is true once position 3 of the floor before is done, a room before the corner office", () => {
-    let lessons = building();
+    let lessons = generatedStart();
     lessons = done(lessons, 1, 1);
     lessons = done(lessons, 1, 2);
     expect(floorIsDue(lessons, 2)).toBe(false);
@@ -44,31 +53,31 @@ describe("floorIsDue (7.2 step 4)", () => {
   });
 
   it("has nothing to say about the first floor", () => {
-    expect(floorIsDue(building(), 1)).toBe(false);
-    expect(floorIsDue(building(), 5)).toBe(false);
+    expect(floorIsDue(generatedStart(), 1)).toBe(false);
+    expect(floorIsDue(generatedStart(), 5)).toBe(false);
   });
 });
 
 describe("nextFloorToGenerate", () => {
   it("is null on a fresh building", () => {
-    expect(nextFloorToGenerate(building())).toBeNull();
+    expect(nextFloorToGenerate(generatedStart())).toBeNull();
   });
 
   it("is the next floor once position 3 of the one before is done", () => {
-    let lessons = building();
+    let lessons = generatedStart();
     lessons = done(lessons, 1, 3);
     expect(nextFloorToGenerate(lessons)).toBe(2);
   });
 
   it("does not ask again for a floor that is already there", () => {
-    let lessons = building();
+    let lessons = generatedStart();
     lessons = done(lessons, 1, 3);
     lessons = [...lessons, ...insertFloor(2, "locked")];
     expect(nextFloorToGenerate(lessons)).toBeNull();
   });
 
   it("moves on to the next floor in order", () => {
-    let lessons = building();
+    let lessons = generatedStart();
     lessons = done(lessons, 1, 3);
     lessons = [...lessons, ...insertFloor(2, "locked")];
     lessons = done(lessons, 2, 3);
@@ -87,7 +96,7 @@ function insertFloor(chapter: number, firstStatus: "open" | "locked"): PathLesso
 
 describe("pathView", () => {
   it("shows four floors, the first open and the rest not started", () => {
-    const view = pathView(building());
+    const view = pathView(generatedStart());
     expect(view.floors).toHaveLength(4);
     expect(view.floors[0].state).toBe("open");
     expect(view.floors[1].state).toBe("not-started");
@@ -108,7 +117,7 @@ describe("pathView", () => {
   });
 
   it("shows a floor with no rooms as being built once its turn comes", () => {
-    let lessons = building();
+    let lessons = generatedStart();
     lessons = done(lessons, 1, 3);
     expect(pathView(lessons).floors[1].state).toBe("being-built");
     expect(pathView(lessons).floors[1].rooms).toEqual([]);
@@ -139,7 +148,7 @@ describe("pathView", () => {
     expect(view.floors.every((floor) => floor.state === "done")).toBe(true);
   });
 
-  it("keeps a floor's rooms locked until the floor before it is reached", () => {
+  it("keeps a catalogue building's later rooms locked until they are reached", () => {
     let lessons = building();
     lessons = [...lessons, ...insertFloor(2, "locked")];
     expect(pathView(lessons).floors[1].state).toBe("locked");
