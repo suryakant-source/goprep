@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { LIMIT_MESSAGES } from "@/lib/plan/limits";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ProfilePatchSchema } from "@/shared/schemas";
@@ -15,7 +14,7 @@ import { ProfilePatchSchema } from "@/shared/schemas";
 export async function PATCH(request: NextRequest) {
   const parsed = ProfilePatchSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ code: "invalid", message: LIMIT_MESSAGES.invalid }, { status: 400 });
+    return NextResponse.json({ code: "invalid", message: "Bad request." }, { status: 400 });
   }
 
   const supabase = await createSupabaseServerClient();
@@ -24,7 +23,7 @@ export async function PATCH(request: NextRequest) {
   } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json(
-      { code: "unauthorized", message: LIMIT_MESSAGES.unauthorized },
+      { code: "unauthorized", message: "Sign in to save your answers." },
       { status: 401 },
     );
   }
