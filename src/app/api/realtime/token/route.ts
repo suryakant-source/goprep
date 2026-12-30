@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireEnv } from "@/lib/env";
+import { phase2Allowed, readPhase2Users } from "@/lib/flags";
 import { STALE_CALL_MS } from "@/lib/calls/closeCall";
 import { readConcurrencyLimit } from "@/lib/realtime/concurrency";
 import { readCostLimits, startOfTodayIst } from "@/lib/realtime/costGuards";
@@ -31,10 +32,14 @@ const RequestSchema = z.object({
   tutorStyle: z.enum(["kind", "strict"]),
 });
 
+/** Until the profile carries a difficulty (0003), a Phase 2 call uses the schema's own default. */
+const PHASE2_DEFAULT_DIFFICULTY = 2;
+
 async function createProviderSession(input: {
   sceneId: string;
   tutorStyle: TutorStyle;
   model: string;
+  phase2?: { difficulty: number };
 }): Promise<ProviderSession> {
   try {
     return await createProviderSessionUnlogged(input);
@@ -52,6 +57,7 @@ async function createProviderSessionUnlogged(input: {
   sceneId: string;
   tutorStyle: TutorStyle;
   model: string;
+  phase2?: { difficulty: number };
 }): Promise<ProviderSession> {
   const provider = readRealtimeProvider();
   if (provider !== "gemini") {
@@ -66,6 +72,7 @@ async function createProviderSessionUnlogged(input: {
     scene,
     tutorStyle: input.tutorStyle,
     model: input.model,
+    phase2: input.phase2,
   });
 
   const created = await fetch(GEMINI_INTERACTIONS_URL, {
@@ -195,7 +202,15 @@ export async function POST(request: NextRequest) {
     markCallFailed: async (callId) => {
       await admin.from("calls").update({ status: "failed" }).eq("id", callId);
     },
-    createProviderSession,
+    // The Phase 2 prompt and session settings are for the flag group only, so a
+    // Phase 1 user's call is byte for byte what it was before this change.
+    createProviderSession: (input) =>
+      createProviderSession({
+        ...input,
+        phase2: phase2Allowed(readPhase2Users(), currentUser?.email)
+          ? { difficulty: PHASE2_DEFAULT_DIFFICULTY }
+          : undefined,
+      }),
     limits: readCostLimits(),
     concurrencyLimit: readConcurrencyLimit(),
     model: readRealtimeModel(provider),
