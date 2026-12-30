@@ -1,5 +1,5 @@
 import { SKILLS, type Skill } from "@/lib/path/generate/choices";
-import { addDays, mondayOf } from "@/lib/today/week";
+import { addDays } from "@/lib/today/week";
 
 /**
  * The Progress screen (plan 10.10).
@@ -146,11 +146,8 @@ export function monthGrid(options: { month: string; today: string; litDays: stri
 /** How many empty windows to draw before the first day, so the grid starts on a Monday. */
 export function monthLeadingBlanks(month: string): number {
   const [year, monthNumber] = month.split("-").map(Number);
-  const first = `${month}-01`;
-  const monday = mondayOf(first);
-  const start = new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay();
-  void monday;
-  return start === 0 ? 6 : start - 1;
+  const weekday = new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay(); // 0 is Sunday
+  return weekday === 0 ? 6 : weekday - 1;
 }
 
 export interface Totals {
