@@ -281,3 +281,21 @@ and `.stop`, which `src/lib/realtime/liveTranscript.ts` reads, and two assembler
 event stream is how the zero-turn bug survived a review. `transcript.ts` is now the `openai` provider's path
 only, and it is dead code while `REALTIME_PROVIDER` is `gemini` - kept, not deleted, because the provider switch
 is meant to be configuration.
+
+## 23. The screen design and the plan: four decisions, settled by the owner (2026-12-30)
+
+The owner sent a 106-screen design (`careermonke-speak-screens.pdf`, "Speak, every screen", 30 December 2026)
+after the Phase 2 plan. It is the appearance and copy reference; the plan wins on behaviour. Where the two
+disagreed on words, the owner decided:
+
+- **The coach is Kullu**, not Asha. "Hi, I'm Kullu", "Call Kullu", "Kullu is listening" everywhere the design
+  uses it. The plan's placement-scene copy says Asha and is superseded; no screen or scene may say Asha.
+- **The level words are the plan's**: Building, Floor 1 to 4, Room, Corner office. Not the design's Journey,
+  Unit and "Big call". So: "Building 1", "Floor 2", "Your next floor is being built", "Start Building 2",
+  "Floor 2 finished!", and the top of a floor is the Corner office.
+- **Onboarding is the design's eight screens** (goal, name, job, experience, comfort, daily target, reminder,
+  voice notice) rather than the plan's five steps, which bundled the same content. Layout is the design's.
+- **No named starting level.** The design's placement result says "You're starting at Steady"; it stays out.
+  Difficulty is 1 to 5 and is set from the score, and nothing may read like a CEFR or IELTS claim.
+
+Everything else follows the design's layout and copy where it does not conflict with the plan.
