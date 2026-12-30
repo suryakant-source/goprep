@@ -38,7 +38,7 @@ describe("scene files", () => {
 
   it("lists interview scenes first, then office, then service", () => {
     const tracks = listScenes().map((scene) => scene.track);
-    const rank = { interview: 0, office: 1, service: 2 } as const;
+    const rank: Record<string, number> = { interview: 0, office: 1, service: 2 };
     const ranks = tracks.map((track) => rank[track]);
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
   });
