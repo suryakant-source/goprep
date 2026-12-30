@@ -4,13 +4,15 @@ Practise spoken English by talking to an AI voice agent. Phase 1 of the plan in 
 implementation plan (version 2, Dec 29 2026). Read `DEVIATIONS.md` for the places this repo differs from
 that file.
 
-This is **T0**: the app, the shared contract, the scenes, the metrics module, the tests and CI. The call
-page, the token endpoint, sign-in and the report are Agent A and Agent B work.
+Phase 1 is built and deployed. **Start with `HANDOFF.md`** for the state of the build, the one open
+path (a call producing transcript turns) and the exact query that shows whether it works.
+`DEVIATIONS.md` records every place this repo differs from the plan, with the reason.
 
 ## Stack
 
-Next.js (App Router) + TypeScript + React, Tailwind CSS, zod, Vitest. OpenAI Realtime for the call,
-Anthropic Claude for the report, Supabase for auth and storage - none of them wired yet.
+Next.js (App Router) + TypeScript + React, Tailwind CSS, zod, Vitest. Gemini Live for the call,
+Gemini for the report (a provider abstraction on both sides, so a swap is configuration), Supabase
+for auth and storage.
 
 ## Scripts
 
