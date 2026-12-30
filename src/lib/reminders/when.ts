@@ -80,8 +80,10 @@ export function dueReminder(facts: ReminderFacts): Reminder | null {
   if (facts.lastReminderDay === facts.today) return null;
   if (facts.channel === "none" && facts.daysUntilPlanEnd !== 3) return null;
 
-  // Three days before the plan ends, and only by email: it is about their account.
-  if (facts.daysUntilPlanEnd === 3 && facts.planEndsOn && facts.channel === "email") {
+  // Three days before the plan ends, by email, whatever their reminder choice: 15.1
+  // makes this the one exception to "never to someone who chose None", because it is
+  // about their account rather than about practice.
+  if (facts.daysUntilPlanEnd === 3 && facts.planEndsOn) {
     return {
       kind: "plan_ending",
       words: `Your plan ends on ${shortDate(facts.planEndsOn)}. It won't renew by itself. Your path and cards stay saved.`,
