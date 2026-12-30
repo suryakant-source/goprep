@@ -59,6 +59,15 @@ jobs:
               - 'vitest.config.ts'
               - '.node-version'
               - '.github/workflows/ci.yml'
+              # Plan D1: a migration, a public file, a worker or a SQL document can
+              # break the app without touching src/, so the checks run for them too.
+              - 'supabase/**'
+              - 'public/**'
+              - 'workers/**'
+              - 'scripts/**'
+              - 'docs/**/*.sql'
+              - 'wrangler.jsonc'
+              - 'open-next.config.ts'
 
   lint:
     name: Lint
