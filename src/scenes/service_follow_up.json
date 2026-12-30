@@ -1,0 +1,39 @@
+{
+  "id": "service_follow_up",
+  "track": "service",
+  "title": "The Follow-up Call",
+  "task": "Call a customer back and confirm the problem is really fixed.",
+  "minutes": 3,
+  "persona": {
+    "name": "Mr. Singh",
+    "role": "customer whose internet was repaired yesterday"
+  },
+  "scenario": "You are calling Mr. Singh the day after his repair. He is mildly surprised to hear from you. This is a short call and the point is to close it properly.",
+  "openingLine": "Hello? Who is this?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Say why you are calling",
+      "starterPhrases": [
+        "I am calling from... about the repair yesterday.",
+        "This is a follow-up call about your connection."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Check the problem is solved",
+      "starterPhrases": [
+        "Is the connection working normally now?",
+        "Has it dropped at all since yesterday?"
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Thank them",
+      "starterPhrases": [
+        "Thank you for your time.",
+        "Thanks for bearing with us yesterday."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "service_vip_complaint",
+  "track": "service",
+  "title": "The VIP Complaint",
+  "task": "Keep a long-time customer who has a fair complaint.",
+  "minutes": 5,
+  "persona": {
+    "name": "Ms. Kapoor",
+    "role": "customer of nine years, now asking to cancel"
+  },
+  "scenario": "Ms. Kapoor has been a customer for nine years and wants to cancel after a bad month: two late deliveries and a rude call. She is not shouting; she is disappointed, which is harder.",
+  "openingLine": "I have been with you for nine years. Do I really have to cancel to get this fixed?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Acknowledge her history",
+      "starterPhrases": [
+        "Nine years is a long time, and I am sorry this is how it has gone.",
+        "You have been with us since... and that matters."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Say what you can and cannot do",
+      "starterPhrases": [
+        "What I can do is... What I cannot do is...",
+        "I can fix... but I cannot..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Win one more chance",
+      "starterPhrases": [
+        "Give me one month to put this right.",
+        "If the next two deliveries are not on time, I will..."
+      ]
+    }
+  ]
+}

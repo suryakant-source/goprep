@@ -4,8 +4,8 @@ import { SceneSchema } from "@/shared/schemas";
 
 describe("scene files", () => {
   it("has every catalogue scene on disk", () => {
-    // 8 from Phase 1, the interview track's twelve, and the office track's thirteen. B4 finishes at 48.
-    expect(scenes).toHaveLength(33);
+    // 8 from Phase 1 plus the 40 B4 wrote: 16 interview, 16 office, 16 service.
+    expect(scenes).toHaveLength(48);
   });
 
   it("validates every scene against the shared schema", () => {

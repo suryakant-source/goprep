@@ -1,0 +1,39 @@
+{
+  "id": "service_take_complaint",
+  "track": "service",
+  "title": "Take a Complaint",
+  "task": "Let an upset customer finish, then ask two clear questions.",
+  "minutes": 4,
+  "persona": {
+    "name": "Mr. Khan",
+    "role": "customer whose delivery is four days late"
+  },
+  "scenario": "Mr. Khan has called for the second time and is angry. He expects to be interrupted. Letting him finish costs twenty seconds and saves the call.",
+  "openingLine": "This is the second time I am calling and nobody has told me anything. Can you tell me what is happening?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Let them finish",
+      "starterPhrases": [
+        "I understand. Please go on...",
+        "Thank you for telling me all of that."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Ask two clear questions",
+      "starterPhrases": [
+        "Can I confirm one thing - when did you last...?",
+        "And what did the delivery person say?"
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Say what happens next",
+      "starterPhrases": [
+        "What I will do now is...",
+        "You will get an update by..."
+      ]
+    }
+  ]
+}

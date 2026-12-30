@@ -1,0 +1,39 @@
+{
+  "id": "placement_first_call",
+  "track": "placement",
+  "title": "First Call",
+  "task": "A two-minute chat that sets your level.",
+  "minutes": 2,
+  "persona": {
+    "name": "Kullu",
+    "role": "your speaking coach"
+  },
+  "scenario": "A short, friendly first call. There are no wrong answers; the point is to hear how you speak so the practice can start at the right level.",
+  "openingLine": "Hi, I'm Kullu. This is just a quick chat, so there are no wrong answers. What should I call you, and what do you do?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Say your name and what you do",
+      "starterPhrases": [
+        "My name is... and I work as...",
+        "I am... and I study..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Describe something you did this week",
+      "starterPhrases": [
+        "This week I...",
+        "At work this week, I..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Say where you want to use English more",
+      "starterPhrases": [
+        "I want to speak better English at...",
+        "I would like to use English when..."
+      ]
+    }
+  ]
+}

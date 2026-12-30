@@ -1,12 +1,12 @@
 // "service" holds customer-service role-plays. Added in DEVIATIONS.md: the plan put
 // the angry-customer scene in the interview track, where it would have shown under
 // Interview and defaulted to the Strict style.
-export type Track = "interview" | "office" | "service";
+export type Track = "interview" | "office" | "service" | "placement";
 export type TutorStyle = "kind" | "strict";
 
 export interface Scene {
   id: string;                 // e.g. "interview_tell_me_about_yourself"
-  track: Track;
+  track: Track;               // "placement" only for the placement call, which is not in the catalogue
   title: string;              // shown on the scene card
   task: string;               // one line shown under the title
   minutes: number;            // 3 to 5
