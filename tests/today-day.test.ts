@@ -55,9 +55,14 @@ describe("the three rows (10.3)", () => {
     expect(view.done).toBe(1);
   });
 
-  it("opens Fix it only after the call", () => {
+  it("opens Fix it only after the call, and offers it once the warm up is done", () => {
     expect(dayView({ ...base, callDone: true, fixesAvailable: 3 }).steps[2].state).toBe("open");
+    // The steps are not locked, but the button still walks them in order.
     expect(dayView({ ...base, callDone: true, fixesAvailable: 3 }).next).toEqual({
+      name: "warmup",
+      label: "Start warm up",
+    });
+    expect(dayView({ ...base, warmupDone: true, callDone: true, fixesAvailable: 3 }).next).toEqual({
       name: "fixes",
       label: "Fix 3 things",
     });
