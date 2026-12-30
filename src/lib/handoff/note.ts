@@ -50,7 +50,7 @@ export const MAX_LIFETIME_SECONDS = 60;
 /** "with 30 seconds of clock slack". */
 export const CLOCK_SLACK_SECONDS = 30;
 
-function base64UrlToBytes(value: string): Uint8Array {
+function base64UrlToBytes(value: string): Uint8Array<ArrayBuffer> {
   const padded = value.replace(/-/g, "+").replace(/_/g, "/");
   const binary = atob(padded + "=".repeat((4 - (padded.length % 4)) % 4));
   const bytes = new Uint8Array(binary.length);
