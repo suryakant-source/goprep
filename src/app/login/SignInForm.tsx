@@ -92,13 +92,15 @@ export function SignInForm() {
       setDigits((current) => current.map((digit, at) => (at === index ? "" : digit)));
       return;
     }
-    setDigits((current) => {
-      const next = [...current];
-      for (let i = 0; i < clean.length && index + i < CODE_LENGTH; i += 1) next[index + i] = clean[i];
-      return next;
-    });
-    const target = Math.min(CODE_LENGTH - 1, index + clean.length);
-    boxes.current[target]?.focus();
+    // A pasted code arrives as one change with every digit in it: fill the boxes
+    // from the first, never from the box that happened to be focused.
+    if (clean.length > 1) {
+      setDigits(Array.from({ length: CODE_LENGTH }, (_, at) => clean[at] ?? ""));
+      boxes.current[Math.min(CODE_LENGTH - 1, clean.length - 1)]?.focus();
+      return;
+    }
+    setDigits((current) => current.map((digit, at) => (at === index ? clean : digit)));
+    boxes.current[Math.min(CODE_LENGTH - 1, index + 1)]?.focus();
   }
 
   if (step === "code") {
