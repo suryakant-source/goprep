@@ -70,9 +70,9 @@ export function SignInForm() {
         setMessage(readable(error.message));
         return;
       }
-      // The scene list, until the Today screen exists (A3). Signing in must land on
-      // a page that is there.
-      router.replace("/scenes");
+      // Today is the home screen (plan 10.3). Onboarding sends a new person on to
+      // /start from there; everyone else lands on the day.
+      router.replace("/today");
       router.refresh();
     } catch {
       setMessage("The sign-in service did not answer. Check your connection and try again.");
