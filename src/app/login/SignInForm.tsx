@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Kullu } from "@/components/Kullu";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -23,13 +23,10 @@ export function SignInForm() {
   const router = useRouter();
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
-  const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(""));
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [wrong, setWrong] = useState(false);
-  const boxes = useRef<(HTMLInputElement | null)[]>([]);
-
-  const code = digits.join("");
 
   async function sendCode(event: React.FormEvent) {
     event.preventDefault();
@@ -53,7 +50,6 @@ export function SignInForm() {
       }
       setStep("code");
       setMessage(null);
-      setTimeout(() => boxes.current[0]?.focus(), 50);
     } catch {
       setMessage("The sign-in service did not answer. Check your connection and try again.");
     } finally {
@@ -72,8 +68,7 @@ export function SignInForm() {
       if (error) {
         setWrong(true);
         setMessage(readable(error.message));
-        setDigits(Array(CODE_LENGTH).fill(""));
-        boxes.current[0]?.focus();
+        setCode("");
         return;
       }
       // Today is the home screen (plan 10.3).
@@ -86,22 +81,6 @@ export function SignInForm() {
     }
   }
 
-  function setDigit(index: number, value: string) {
-    const clean = value.replace(/\D/g, "");
-    if (!clean) {
-      setDigits((current) => current.map((digit, at) => (at === index ? "" : digit)));
-      return;
-    }
-    // A pasted code arrives as one change with every digit in it: fill the boxes
-    // from the first, never from the box that happened to be focused.
-    if (clean.length > 1) {
-      setDigits(Array.from({ length: CODE_LENGTH }, (_, at) => clean[at] ?? ""));
-      boxes.current[Math.min(CODE_LENGTH - 1, clean.length - 1)]?.focus();
-      return;
-    }
-    setDigits((current) => current.map((digit, at) => (at === index ? clean : digit)));
-    boxes.current[Math.min(CODE_LENGTH - 1, index + 1)]?.focus();
-  }
 
   if (step === "code") {
     return (
@@ -135,27 +114,27 @@ export function SignInForm() {
           We sent a code to {email.trim() || "your email"}. It can take a minute.
         </p>
 
-        <div className="flex justify-between gap-1.5">
-          {digits.map((digit, index) => (
-            <input
-              key={index}
-              ref={(element) => {
-                boxes.current[index] = element;
-              }}
-              value={digit}
-              onChange={(event) => setDigit(index, event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Backspace" && !digits[index] && index > 0) boxes.current[index - 1]?.focus();
-              }}
-              inputMode="numeric"
-              autoComplete={index === 0 ? "one-time-code" : "off"}
-              maxLength={CODE_LENGTH}
-              aria-label={`Digit ${index + 1}`}
-              className={`h-14 w-full rounded-xl border-2 bg-[#eef1f6] text-center text-[20px] font-semibold text-navy ${
-                wrong ? "border-bad" : "border-transparent"
-              }`}
-            />
-          ))}
+        <div className="relative">
+          <div className="flex justify-between gap-1.5" aria-hidden>
+            {Array.from({ length: CODE_LENGTH }).map((_, index) => (
+              <div
+                key={index}
+                className={`flex h-14 w-full items-center justify-center rounded-xl border-2 bg-[#eef1f6] text-[20px] font-semibold text-navy ${
+                  wrong ? "border-bad" : index === code.length ? "border-blue" : "border-transparent"
+                }`}
+              >
+                {code[index] ?? ""}
+              </div>
+            ))}
+          </div>
+          <input
+            value={code}
+            onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH))}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            aria-label="Sign-in code"
+            className="absolute inset-0 h-full w-full cursor-text bg-transparent text-transparent caret-transparent outline-none"
+          />
         </div>
 
         {message ? (
