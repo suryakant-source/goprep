@@ -143,7 +143,7 @@ export function CardSet({ set, cards, streak }: { set: string; cards: WarmupCard
     );
   }
 
-  const shown = phase === "wrong" || phase === "answer";
+  const shown = phase === "right" || phase === "wrong" || phase === "answer";
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[420px] flex-col bg-ground px-5 pb-6 pt-8">
@@ -233,11 +233,9 @@ export function CardSet({ set, cards, streak }: { set: string; cards: WarmupCard
       {shown ? (
         <div className={`mt-6 rounded-2xl px-4 py-4 ${phase === "right" ? "bg-teal-soft" : "bg-[#fff3e0]"}`}>
           <p className="font-display text-[18px] font-bold text-navy">
-            {phase === "right" ? "Yes, that works!" : "Not yet. Try this:"}
+            {phase === "right" ? "Yes, that works!" : phase === "wrong" ? "Not yet. Try this:" : "Here is one way to say it:"}
           </p>
-          <p className="mt-1 text-[16px] leading-6 text-navy">
-            {phase === "right" && type === "say" ? card.answer : card.answer}
-          </p>
+          <p className="mt-1 text-[16px] leading-6 text-navy">{card.answer}</p>
           {card.why ? <p className="mt-2 text-[14px] text-muted">{card.why}</p> : null}
         </div>
       ) : null}
