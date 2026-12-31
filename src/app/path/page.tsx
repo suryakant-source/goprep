@@ -132,7 +132,7 @@ export default async function PathPage() {
         </div>
 
         <div className="mt-4 flex-1 overflow-y-auto px-5 pb-4">
-          {view.floors.length === 0 ? (
+          {lessons.length === 0 ? (
             <div className="mt-6 rounded-[24px] border border-line p-5 text-center">
               <p className="font-display text-[19px] font-bold text-navy">Your next floor is being built</p>
               <p className="mt-2 text-[15px] leading-6 text-muted">
@@ -149,10 +149,7 @@ export default async function PathPage() {
             view.floors.map((floor) => (
               <section key={floor.chapter} className="mb-5">
                 <div className="flex items-center justify-between rounded-2xl bg-teal px-4 py-3 text-white">
-                  <div>
-                    <p className="text-[12px] font-semibold uppercase tracking-wide text-white/80">Floor {floor.chapter}</p>
-                    <p className="font-display text-[18px] font-extrabold">Floor {floor.chapter}</p>
-                  </div>
+                  <p className="font-display text-[18px] font-extrabold">Floor {floor.chapter}</p>
                   <span className="text-[15px] font-bold">
                     {floor.done} of {floor.rooms.length}
                   </span>
