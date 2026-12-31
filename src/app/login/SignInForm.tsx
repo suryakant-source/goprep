@@ -185,7 +185,18 @@ export function SignInForm() {
   }
 
   return (
-    <form onSubmit={sendCode} className="space-y-3">
+    <>
+      <div className="flex flex-col">
+        <Kullu className="mx-auto h-auto w-[230px]" />
+        <h1 className="mt-7 text-center font-display text-[32px] font-extrabold leading-[1.15] text-navy">
+          Speak well at work, ten minutes a day
+        </h1>
+        <p className="mt-4 text-center text-[17px] leading-6 text-muted">
+          Talk to an AI, get a score, fix what you said.
+        </p>
+      </div>
+
+    <form onSubmit={sendCode} className="mt-auto space-y-3 pt-10">
       <label htmlFor="email" className="sr-only">
         Your email
       </label>
@@ -212,6 +223,7 @@ export function SignInForm() {
         </p>
       ) : null}
     </form>
+    </>
   );
 }
 
