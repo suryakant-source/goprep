@@ -61,7 +61,8 @@ export default async function TodayPage() {
 
   const admin = createSupabaseAdminClient();
   const today = istToday();
-  const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const now = new Date();
+  const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
   const [profileRes, progressRes, callsRes, streakRes, lessonsRes, entRes, usageRes, dueRes, allCallsRes] =
     await Promise.all([
@@ -162,7 +163,7 @@ export default async function TodayPage() {
     0,
   );
   const leftMinutes = entitlement ? minutesLeft(Math.max(0, entitlement.seconds_per_30d - usedSeconds)) : null;
-  const planEnded = Boolean(entitlement) && new Date(entitlement!.ends_at).getTime() < Date.now();
+  const planEnded = Boolean(entitlement) && new Date(entitlement!.ends_at).getTime() < now.getTime();
   const isMember = Boolean(entitlement) && !planEnded;
 
   const facts: DayFacts = {
