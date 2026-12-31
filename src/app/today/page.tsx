@@ -6,6 +6,7 @@ import { litCount, weekStrip } from "@/lib/today/week";
 import { pathView, type PathLesson } from "@/lib/path/state";
 import { minutesLeft, shortDate } from "@/lib/plan/view";
 import { wallView } from "@/lib/plan/offer";
+import { comebackView } from "@/lib/today/comeback";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -204,6 +205,7 @@ export default async function TodayPage() {
   const action = primaryAction(view, facts);
 
   const litDays = (progressRes.data ?? []).filter((row) => row.warmup_done || row.call_done).map((row) => row.day);
+  const comeback = comebackView({ today, lastDay: streak?.last_day ?? null, litDays });
   const strip = weekStrip({ today, litDays, restDays: [] });
   const lit = litCount(strip);
 
@@ -252,6 +254,13 @@ export default async function TodayPage() {
             {bubble}
           </p>
         </div>
+
+        {comeback.show ? (
+          <section className="mx-4 mt-4 rounded-[24px] border border-teal/40 bg-teal-soft px-4 py-3">
+            <p className="font-display text-[17px] font-bold text-navy">{comeback.headline}</p>
+            <p className="mt-1 text-[14px] leading-5 text-muted">{comeback.line}</p>
+          </section>
+        ) : null}
 
         <section className="mx-4 mt-5 rounded-[24px] border border-line p-4">
           <div className="flex items-baseline justify-between">

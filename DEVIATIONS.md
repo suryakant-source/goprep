@@ -339,3 +339,12 @@ short pass, the build is ordered the way a business needs it, and the first rupe
   the callback. A signed-in visitor to `/` is sent to `/today`; the old redirect went to `/scenes`.
 - **The free game is honest about what it is.** The 60-second room uses a clock and a topic, no microphone, and
   says so. It is the top of the funnel and the demo, and it does not pretend to listen.
+
+## 27. The comeback card on Today (2026-12-31)
+
+The week strip has shown missed days since Phase 2, but nothing on the screen said anything about them, and a gap
+with no words reads as a reproach. `src/lib/today/comeback.ts` counts the days that did not count since the last
+one that did, and Today says the number plainly, then what still counts today (a warm up counts on its own,
+without a call). No streak-loss warning, no "your run is over": that is the mechanic that makes people quit
+instead of returning. The card is absent for someone who has never practised and for anyone who practised
+yesterday.
