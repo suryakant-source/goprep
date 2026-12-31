@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { FREE_TOTAL_SECONDS } from "@/lib/plan/limits";
 import { planView, type Entitlement, type PlanName } from "@/lib/plan/view";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
-
-/** The free minutes a new account starts with (plan 11.4). */
-const FREE_SECONDS = 600;
 
 function istToday(): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -55,7 +53,7 @@ export default async function PlanPage() {
   const view = planView({
     entitlement,
     usedSeconds,
-    freeSecondsLeft: Math.max(0, FREE_SECONDS - usedSeconds),
+    freeSecondsLeft: Math.max(0, FREE_TOTAL_SECONDS - usedSeconds),
     today: istToday(),
   });
 

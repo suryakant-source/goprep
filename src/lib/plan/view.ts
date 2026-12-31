@@ -69,6 +69,8 @@ export function minutesUsed(seconds: number): number {
 }
 
 export const PLANS_URL = "https://careermonke.com/pricing";
+/** Our own offer screen: the terms, the price and the one button. */
+export const OFFER_PATH = "/upgrade";
 export const WHAT_A_PLAN_ADDS = [
   "150 call minutes every 30 days",
   "a new building when you finish one",
@@ -118,7 +120,7 @@ export function planView(facts: PlanFacts): PlanView {
       headline: `Your plan ended on ${shortDate(endDay)}`,
       lines: ["Your path and cards are saved."],
       bar: null,
-      action: { label: "See CareerMonke plans", href: PLANS_URL },
+      action: { label: "See the plan and the price", href: OFFER_PATH },
       renew: false,
     };
   }
@@ -128,7 +130,7 @@ export function planView(facts: PlanFacts): PlanView {
     headline: `You have ${minutesLeft(facts.freeSecondsLeft)} free call minutes left.`,
     lines: WHAT_A_PLAN_ADDS,
     bar: null,
-    action: { label: "See CareerMonke plans", href: PLANS_URL },
+    action: { label: "See the plan and the price", href: OFFER_PATH },
     renew: false,
   };
 }

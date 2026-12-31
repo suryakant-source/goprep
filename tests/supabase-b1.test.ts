@@ -14,8 +14,12 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/auth/callback")).toBe(true);
   });
 
+  it("lets a stranger see the landing page and the free game", () => {
+    expect(isPublicPath("/")).toBe(true);
+    expect(isPublicPath("/play")).toBe(true);
+  });
+
   it("requires a session for the app's own pages", () => {
-    expect(isPublicPath("/")).toBe(false);
     expect(isPublicPath("/scenes")).toBe(false);
     expect(isPublicPath("/calls")).toBe(false);
     expect(isPublicPath("/call/office_daily_standup")).toBe(false);
