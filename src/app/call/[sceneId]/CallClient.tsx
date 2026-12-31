@@ -130,7 +130,11 @@ export function CallClient({
   const hardStopAfter = hardStopAtSeconds(scene.minutes);
 
   useEffect(() => {
-    setInAppBrowser(isInAppBrowser());
+    // Deferred a tick: the browser's own user agent is only known on the client, and
+    // setting state in an effect body would cascade a render before hydration ends.
+    if (!isInAppBrowser()) return;
+    const handle = window.setTimeout(() => setInAppBrowser(true), 0);
+    return () => window.clearTimeout(handle);
   }, []);
 
   const refreshCaptions = useCallback(() => {
@@ -486,7 +490,6 @@ export function CallClient({
   // The three lines that tick while the report is written (10.5, page 79).
   useEffect(() => {
     if (snapshot.state !== "saving") return;
-    setWritingStep(0);
     const first = window.setTimeout(() => setWritingStep(1), 700);
     const second = window.setTimeout(() => setWritingStep(2), 1600);
     return () => {
