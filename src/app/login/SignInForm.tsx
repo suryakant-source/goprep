@@ -47,7 +47,9 @@ export function SignInForm() {
         return;
       }
       setStep("code");
-      setMessage(`If ${email.trim()} is reachable, a code is on its way. It expires in an hour.`);
+      setMessage(
+        `If ${email.trim()} is reachable, a link is on its way. Open it and you are in. If the email carries a code instead, type it below.`,
+      );
     } catch {
       setMessage("The sign-in service did not answer. Check your connection and try again.");
     } finally {
