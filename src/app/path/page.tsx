@@ -73,7 +73,7 @@ function Node({ room, title }: { room: { status: string; isFinale: boolean }; ti
       </span>
       <div>
         <p className="text-[16px] font-semibold leading-5 text-navy">{title}</p>
-        {room.isFinale ? <p className="text-[13px] font-semibold text-muted">Big call</p> : null}
+        {room.isFinale ? <p className="text-[13px] font-semibold text-muted">Corner office</p> : null}
       </div>
     </div>
   );
