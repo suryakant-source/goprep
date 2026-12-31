@@ -1,0 +1,48 @@
+# Uploads a preview version of the Worker from any branch, without moving traffic.
+#
+# The owner's rule is that nothing reaches production unseen, and a build cannot be
+# made on a laptop here, so the preview has to be built on a runner. `wrangler
+# versions upload` keeps the live version serving and gives a preview URL that runs
+# the same code, secrets and bindings, which is the closest thing to production that
+# can be looked at first.
+
+name: Preview version
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npx opennextjs-cloudflare build
+
+      - name: Upload version
+        id: upload
+        run: |
+          npx wrangler versions upload 2>&1 | tee /tmp/upload.log
+          url=$(grep -Eo 'https://[a-z0-9-]+-speaking-coach\.[a-z0-9-]+\.workers\.dev' /tmp/upload.log | head -1)
+          echo "preview_url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview URL: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report the URL
+        run: echo "preview ${{ steps.upload.outputs.preview_url }}"
