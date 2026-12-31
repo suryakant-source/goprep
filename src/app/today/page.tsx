@@ -39,7 +39,7 @@ function stripState(mark: string): WindowState {
   if (mark === "lit") return "lit";
   if (mark === "rest") return "rest";
   if (mark === "today") return "today";
-  if (mark === "future") return "open";
+  if (mark === "future") return "dark";
   return "dark";
 }
 
@@ -223,7 +223,9 @@ export default async function TodayPage() {
       <section aria-label="This week">
         <div className="grid grid-cols-7 gap-1.5">
           {strip.map((day) => (
-            <Window key={day.date} state={stripState(day.mark)} label={day.weekday} />
+            <Window key={day.date} state={stripState(day.mark)} label={day.weekday}>
+              {day.weekday.slice(0, 1)}
+            </Window>
           ))}
         </div>
         <p className="mt-2 text-sm text-muted">
