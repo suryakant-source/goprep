@@ -348,3 +348,11 @@ one that did, and Today says the number plainly, then what still counts today (a
 without a call). No streak-loss warning, no "your run is over": that is the mechanic that makes people quit
 instead of returning. The card is absent for someone who has never practised and for anyone who practised
 yesterday.
+
+## 28. The wall is the first card on Today (2026-12-31)
+
+Built below the week strip, the wall sat under the fold on a 380-wide phone: the one person it is for would land
+on Today and see nothing about their minutes until they scrolled. It now sits at the top of the card, above the
+week strip and above Today's target. The greeting line above it also stops promising a call when there are no
+minutes left - it says the calls are paused and that warm ups still count - because the old line ("a warm up,
+then Kullu wants a word") was the one sentence on the screen that contradicted the wall. Nothing else moved.

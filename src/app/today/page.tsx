@@ -218,7 +218,11 @@ export default async function TodayPage() {
   };
 
   const name = profile?.display_name ?? "";
-  const bubble = facts.notPlaced
+  // With the minutes gone the greeting must not promise a call. The wall above says
+  // the same thing in more words; this is the one line the person reads first.
+  const bubble = wall.state === "wall"
+    ? `Your calls are paused${name ? `, ${name}` : ""}. Warm ups still count, and they are free.`
+    : facts.notPlaced
     ? `Hi${name ? ` ${name}` : ""}! Start with a two minute call. It sets your level.`
     : view.met
       ? `Done for today${todayRow?.best_score != null ? `, score ${todayRow.best_score}` : ""}. Well done.`
@@ -254,6 +258,19 @@ export default async function TodayPage() {
             {bubble}
           </p>
         </div>
+
+        {wall.state === "wall" || wall.state === "ended" ? (
+          <section className="mx-4 mt-4 rounded-[24px] border border-marigold/60 bg-warn-bg px-4 py-4">
+            <p className="font-display text-[17px] font-bold leading-6 text-navy">{wall.headline}</p>
+            <p className="mt-1 text-[14px] leading-5 text-muted">{wall.lines[0]}</p>
+            <Link
+              href="/upgrade"
+              className="mt-3 flex min-h-12 items-center justify-center rounded-2xl bg-marigold text-[16px] font-bold text-navy shadow-[0_4px_0_0_var(--color-marigold-deep)]"
+            >
+              See the plan
+            </Link>
+          </section>
+        ) : null}
 
         {comeback.show ? (
           <section className="mx-4 mt-4 rounded-[24px] border border-teal/40 bg-teal-soft px-4 py-3">
@@ -316,19 +333,6 @@ export default async function TodayPage() {
             {streak && streak.rest_days > 0 ? ` and ${streak.rest_days} rest day${streak.rest_days === 1 ? "" : "s"} saved` : ""}
           </p>
         </section>
-
-        {wall.state === "wall" || wall.state === "ended" ? (
-          <section className="mx-4 mt-4 rounded-[24px] border border-marigold/60 bg-warn-bg px-4 py-4">
-            <p className="font-display text-[17px] font-bold leading-6 text-navy">{wall.headline}</p>
-            <p className="mt-1 text-[14px] leading-5 text-muted">{wall.lines[0]}</p>
-            <Link
-              href="/upgrade"
-              className="mt-3 flex min-h-12 items-center justify-center rounded-2xl bg-marigold text-[16px] font-bold text-navy shadow-[0_4px_0_0_var(--color-marigold-deep)]"
-            >
-              See the plan
-            </Link>
-          </section>
-        ) : null}
 
         {leftMinutes !== null && leftMinutes <= 30 ? (
           <p className="mt-3 px-5 text-center text-[14px] text-muted">
