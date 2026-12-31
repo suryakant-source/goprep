@@ -1,17 +1,14 @@
+import { Kullu } from "@/components/Kullu";
 import { SignInButton } from "./SignInButton";
 import { SignInForm } from "./SignInForm";
-import { Window } from "@/components/ui/Window";
 
 /**
- * Sign in (plan 10.1, the design's first screen).
+ * Sign in (plan 10.1; screens PDF page 2).
  *
- * The building with one lit window is the whole identity of the product in one
- * shape, so it is the first thing on the page. Under it: the promise, the email
- * code form, and the other ways in.
- *
- * Google stays behind its flag and CareerMonke's one-tap sign-in is not built yet
- * (B8), so neither button appears: a button that always fails is worse than a
- * button that is not there.
+ * The phone card is the whole screen: Kullu, the promise in two lines, and the one
+ * action at the bottom. Google stays behind its flag and CareerMonke's one-tap is
+ * not built yet (B8), so neither button appears: a button that always fails is
+ * worse than a button that is not there.
  *
  * `?error=<sentence>` is shown, not swallowed: the callback route sends it, and a
  * silent return to the same button after a failed round trip reads as nothing
@@ -26,42 +23,33 @@ export default async function LoginPage({
   const googleOn = process.env.GOOGLE_SIGNIN === "on";
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5 py-10">
-      <div className="grid grid-cols-4 gap-2" aria-hidden>
-        {Array.from({ length: 8 }).map((_, index) => (
-          <Window key={index} state={index === 5 ? "lit" : "dark"} label="" />
-        ))}
-      </div>
+    <main className="flex min-h-dvh items-center justify-center bg-[#e8ecf5] px-4 py-6">
+      <div className="flex min-h-[720px] w-full max-w-[380px] flex-col rounded-[40px] border-[3px] border-navy bg-card px-6 pb-7 pt-16">
+        <Kullu className="mx-auto h-auto w-[230px]" />
 
-      <h1 className="mt-8 text-[28px] font-bold leading-8 text-navy">
-        Speak well at work, ten minutes a day
-      </h1>
-      <p className="mt-2 text-muted">Talk to an AI, get a score, fix what you said.</p>
-
-      {error ? (
-        <p role="alert" className="mt-4 rounded-card border border-bad/30 bg-bad-bg px-4 py-3 text-sm text-bad">
-          {error}
+        <h1 className="mt-7 text-center font-display text-[32px] font-extrabold leading-[1.15] text-navy">
+          Speak well at work, ten minutes a day
+        </h1>
+        <p className="mt-4 text-center text-[17px] leading-6 text-muted">
+          Talk to an AI, get a score, fix what you said.
         </p>
-      ) : null}
 
-      <div className="mt-6">
-        <SignInForm />
-      </div>
+        {error ? (
+          <p role="alert" className="mt-5 rounded-card border border-bad/30 bg-bad-bg px-4 py-3 text-sm text-bad">
+            {error}
+          </p>
+        ) : null}
 
-      {googleOn ? (
-        <>
-          <div className="my-6 flex items-center gap-3">
-            <span className="h-px flex-1 bg-line" />
-            <span className="text-xs uppercase tracking-wide text-muted">or</span>
-            <span className="h-px flex-1 bg-line" />
+        <div className="mt-auto pt-10">
+          <SignInForm />
+        </div>
+
+        {googleOn ? (
+          <div className="mt-4">
+            <SignInButton />
           </div>
-          <SignInButton />
-        </>
-      ) : null}
-
-      <p className="mt-6 text-sm text-muted">
-        Signing in with a new address creates your account. The first call sets your level.
-      </p>
+        ) : null}
+      </div>
     </main>
   );
 }
