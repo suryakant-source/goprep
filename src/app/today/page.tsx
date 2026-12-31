@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Card } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
-import { Window, type WindowState } from "@/components/ui/Window";
+import { Kullu } from "@/components/Kullu";
 import { dayView, primaryAction, type DayFacts, type Target } from "@/lib/today/day";
-import { daysLitLine, litCount, restReadyLine, weekStrip } from "@/lib/today/week";
+import { litCount, weekStrip } from "@/lib/today/week";
 import { pathView, type PathLesson } from "@/lib/path/state";
 import { minutesLeft, shortDate } from "@/lib/plan/view";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -22,26 +20,6 @@ function istToday(): string {
   }).format(new Date());
 }
 
-function greeting(): string {
-  const hour = Number(
-    new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Kolkata",
-      hour: "2-digit",
-      hour12: false,
-    }).format(new Date()),
-  );
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
-}
-
-function stripState(mark: string): WindowState {
-  if (mark === "lit") return "lit";
-  if (mark === "rest") return "rest";
-  if (mark === "today") return "today";
-  if (mark === "future") return "dark";
-  return "dark";
-}
 
 interface LessonRow {
   chapter: number;
@@ -50,6 +28,56 @@ interface LessonRow {
   best_stars: number | null;
   best_score: number | null;
   scene: { title?: string; persona?: { name?: string }; minutes?: number } | null;
+}
+
+const WEEKDAY = ["M", "T", "W", "T", "F", "S", "S"];
+
+function Cup({ state }: { state: "lit" | "rest" | "today" | "future" }) {
+  const body = state === "lit" || state === "today" ? "#c1653c" : state === "rest" ? "transparent" : "#dfe3ea";
+  const steam = state === "lit" || state === "today" ? "#ffab1a" : state === "rest" ? "#c1653c" : "#dfe3ea";
+  return (
+    <svg viewBox="0 0 40 46" className="h-9 w-8" aria-hidden>
+      <g stroke={steam} strokeWidth="2.4" strokeLinecap="round" fill="none" strokeDasharray={state === "rest" ? "2 2" : undefined}>
+        <path d="M14 12c-2-2-2-4 0-6" />
+        <path d="M20 10c-2-3-2-5 0-7" />
+        <path d="M26 12c2-2 2-4 0-6" />
+      </g>
+      <path
+        d="M10 18h20l-1.6 16a4 4 0 0 1-4 3.4H15.6a4 4 0 0 1-4-3.4z"
+        fill={body}
+        stroke={state === "rest" ? "#c1653c" : "none"}
+        strokeWidth="1.6"
+        strokeDasharray={state === "rest" ? "3 2" : undefined}
+      />
+      <path d="M6 22c-3 1-4 4-2 6 1.4 1.6 4 1.6 6 .8" fill="none" stroke={body} strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M34 22c3 1 4 4 2 6-1.4 1.6-4 1.6-6 .8" fill="none" stroke={body} strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function StepIcon({ name, active }: { name: "warmup" | "call" | "fixes"; active: boolean }) {
+  const fill = active ? "#ffab1a" : "#e8ecf2";
+  const ink = active ? "#1f2a44" : "#6b7690";
+  return (
+    <span className="flex size-11 shrink-0 items-center justify-center rounded-full" style={{ background: fill }}>
+      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke={ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {name === "warmup" ? (
+          <>
+            <path d="M6 8h12l-1 10a2 2 0 0 1-2 1.8H9A2 2 0 0 1 7 18z" />
+            <path d="M9 5c-.6-1 0-2 1-2" />
+            <path d="M13 5c-.6-1 0-2 1-2" />
+          </>
+        ) : name === "call" ? (
+          <path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
+        ) : (
+          <>
+            <path d="M14 4a4 4 0 0 1 4 4l-9 9-4 1 1-4z" />
+            <path d="M4 21h16" />
+          </>
+        )}
+      </svg>
+    </span>
+  );
 }
 
 export default async function TodayPage() {
@@ -64,13 +92,9 @@ export default async function TodayPage() {
   const now = new Date();
   const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
-  const [profileRes, progressRes, callsRes, streakRes, lessonsRes, entRes, usageRes, dueRes, allCallsRes] =
+  const [profileRes, progressRes, callsRes, streakRes, lessonsRes, entRes, usageRes, dueRes, allCallsRes, xpRes] =
     await Promise.all([
-      admin
-        .from("profiles")
-        .select("display_name, daily_target, onboarded_at")
-        .eq("user_id", user.id)
-        .maybeSingle(),
+      admin.from("profiles").select("display_name, daily_target, onboarded_at").eq("user_id", user.id).maybeSingle(),
       admin
         .from("daily_progress")
         .select("day, target, warmup_done, call_done, fixes_done, target_met, best_score")
@@ -78,16 +102,8 @@ export default async function TodayPage() {
         .gte("day", today.slice(0, 8) + "01")
         .order("day", { ascending: false })
         .limit(40),
-      admin
-        .from("calls")
-        .select("id, status, kind, lesson_id")
-        .eq("user_id", user.id)
-        .gte("started_at", `${today}T00:00:00+05:30`),
-      admin
-        .from("streaks")
-        .select("current, longest, last_day, rest_days")
-        .eq("user_id", user.id)
-        .maybeSingle(),
+      admin.from("calls").select("id, status, kind, lesson_id").eq("user_id", user.id).gte("started_at", `${today}T00:00:00+05:30`),
+      admin.from("streaks").select("current, longest, last_day, rest_days").eq("user_id", user.id).maybeSingle(),
       admin
         .from("lessons")
         .select("chapter, position, status, best_stars, best_score, scene")
@@ -100,22 +116,15 @@ export default async function TodayPage() {
         .eq("user_id", user.id)
         .order("ends_at", { ascending: false })
         .limit(1),
-      admin
-        .from("usage_ledger")
-        .select("reserved_sec, billed_sec")
-        .eq("user_id", user.id)
-        .gte("started_at", monthAgo),
+      admin.from("usage_ledger").select("reserved_sec, billed_sec").eq("user_id", user.id).gte("started_at", monthAgo),
       admin
         .from("review_cards")
         .select("id", { count: "exact", head: true })
         .eq("user_id", user.id)
         .lt("box", 6)
         .or(`due_on.is.null,due_on.lte.${today}`),
-      admin
-        .from("calls")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", user.id)
-        .eq("status", "completed"),
+      admin.from("calls").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "completed"),
+      admin.from("xp_events").select("xp").eq("user_id", user.id),
     ]);
 
   const profile = profileRes.data;
@@ -125,17 +134,10 @@ export default async function TodayPage() {
   const lessons = (lessonsRes.data ?? []) as unknown as LessonRow[];
   const entitlement = (entRes.data ?? [])[0] ?? null;
   const completedCalls = allCallsRes.count ?? 0;
+  const xp = (xpRes.data ?? []).reduce((sum, row) => sum + (row.xp ?? 0), 0);
 
   const reportRows = todaysCalls.length
-    ? (
-        await admin
-          .from("reports")
-          .select("call_id, status")
-          .in(
-            "call_id",
-            todaysCalls.map((call) => call.id),
-          )
-      ).data ?? []
+    ? (await admin.from("reports").select("call_id, status").in("call_id", todaysCalls.map((call) => call.id))).data ?? []
     : [];
   const reportFor = (callId: string) => reportRows.find((row) => row.call_id === callId)?.status ?? null;
   const finishedCall = todaysCalls.find((call) => call.status === "completed") ?? null;
@@ -157,11 +159,9 @@ export default async function TodayPage() {
   const nextLesson = path.next
     ? lessons.find((lesson) => lesson.chapter === path.next!.chapter && lesson.position === path.next!.position) ?? null
     : null;
+  const persona = nextLesson?.scene?.persona?.name ?? "Kullu";
 
-  const usedSeconds = (usageRes.data ?? []).reduce(
-    (sum, row) => sum + (row.billed_sec ?? row.reserved_sec ?? 0),
-    0,
-  );
+  const usedSeconds = (usageRes.data ?? []).reduce((sum, row) => sum + (row.billed_sec ?? row.reserved_sec ?? 0), 0);
   const leftMinutes = entitlement ? minutesLeft(Math.max(0, entitlement.seconds_per_30d - usedSeconds)) : null;
   const planEnded = Boolean(entitlement) && new Date(entitlement!.ends_at).getTime() < now.getTime();
   const isMember = Boolean(entitlement) && !planEnded;
@@ -178,7 +178,7 @@ export default async function TodayPage() {
       nextLesson && nextLesson.scene
         ? {
             title: nextLesson.scene.title ?? "The next open room",
-            persona: nextLesson.scene.persona?.name ?? "Kullu",
+            persona,
             minutes: nextLesson.scene.minutes ?? 4,
           }
         : undefined,
@@ -191,11 +191,9 @@ export default async function TodayPage() {
   const view = dayView(facts);
   const action = primaryAction(view, facts);
 
-  const litDays = (progressRes.data ?? [])
-    .filter((row) => row.warmup_done || row.call_done)
-    .map((row) => row.day);
+  const litDays = (progressRes.data ?? []).filter((row) => row.warmup_done || row.call_done).map((row) => row.day);
   const strip = weekStrip({ today, litDays, restDays: [] });
-  const doneToday = view.met;
+  const lit = litCount(strip);
 
   const hrefFor = (name: string): string => {
     if (name === "warmup") return "/practise/warmup";
@@ -205,124 +203,125 @@ export default async function TodayPage() {
     return "/scenes";
   };
 
-  const atRisk =
-    !doneToday &&
-    !facts.notPlaced &&
-    Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hour12: false }).format(new Date())) >= 18;
+  const name = profile?.display_name ?? "";
+  const bubble = facts.notPlaced
+    ? `Hi${name ? ` ${name}` : ""}! Start with a two minute call. It sets your level.`
+    : view.met
+      ? `Done for today${todayRow?.best_score != null ? `, score ${todayRow.best_score}` : ""}. Well done.`
+      : facts.target === "light"
+        ? `Hi${name ? ` ${name}` : ""}! Just one call today, with ${persona}.`
+        : `Hi${name ? ` ${name}` : ""}! A 2 minute warm up, then ${persona} wants a word.`;
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-5 py-8">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="text-[22px] font-bold leading-7 text-navy">
-          {greeting()}
-          {profile?.display_name ? `, ${profile.display_name}` : ""}
-        </h1>
-        <Chip tone="neutral">{view.met ? "Done" : `${view.done} of ${view.of}`}</Chip>
-      </header>
-
-      <section aria-label="This week">
-        <div className="grid grid-cols-7 gap-1.5">
-          {strip.map((day) => (
-            <Window key={day.date} state={stripState(day.mark)} label={day.weekday}>
-              {day.weekday.slice(0, 1)}
-            </Window>
-          ))}
+    <main className="flex min-h-dvh items-center justify-center bg-[#e8ecf5] px-3 py-4">
+      <div className="flex min-h-[720px] w-full max-w-[380px] flex-col rounded-[40px] border-[3px] border-navy bg-card pb-2">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3">
+          <span className="flex items-center gap-1.5 text-[15px] font-bold text-navy">
+            <Cup state="lit" />
+            {streak?.current ?? 0}
+          </span>
+          <span className="flex items-center gap-1.5 text-[15px] font-bold text-navy">
+            <svg viewBox="0 0 24 24" className="size-5" fill="#2459d6" aria-hidden>
+              <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" />
+            </svg>
+            {xp}
+          </span>
+          <span className="flex items-center gap-1.5 text-[15px] font-bold text-navy">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="#0b7f73" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
+            </svg>
+            {leftMinutes === null ? "Free" : `${leftMinutes} min`}
+          </span>
         </div>
-        <p className="mt-2 text-sm text-muted">
-          {daysLitLine(litCount(strip))}
-          {streak && streak.rest_days > 0 ? ` · ${restReadyLine(streak.rest_days)}` : ""}
-        </p>
-      </section>
 
-      {facts.notPlaced ? (
-        <Card className="p-5">
-          <p className="text-lg font-semibold text-navy">Start with a two minute call. It sets your level.</p>
-          <Link
-            href="/scenes"
-            className="mt-4 block rounded-card bg-blue px-4 py-3 text-center text-sm font-semibold text-white"
-          >
-            Start your first call
-          </Link>
-        </Card>
-      ) : (
-        <Card className="p-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-lg font-semibold text-navy">
-              Today: {view.done} of {view.of} done
-            </h2>
-            {doneToday ? <Chip tone="done">Done for today</Chip> : null}
+        <div className="flex items-start gap-2 px-4 pt-5">
+          <Kullu className="h-auto w-[86px] shrink-0" />
+          <p className="mt-2 rounded-2xl border border-line px-4 py-3 text-[16px] font-semibold leading-6 text-navy">
+            {bubble}
+          </p>
+        </div>
+
+        <section className="mx-4 mt-5 rounded-[24px] border border-line p-4">
+          <div className="flex items-baseline justify-between">
+            <h1 className="font-display text-[22px] font-extrabold text-navy">Today&apos;s target</h1>
+            <span className="text-[15px] font-bold text-navy">
+              {view.done} of {view.of}
+            </span>
+          </div>
+          <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-line">
+            <div className="h-full rounded-full bg-marigold" style={{ width: `${view.of ? (view.done / view.of) * 100 : 0}%` }} />
           </div>
 
-          <ul className="mt-4 flex flex-col divide-y divide-line">
+          <ul className="mt-4 space-y-3">
             {view.steps.map((step) => (
-              <li key={step.name} className="flex items-start justify-between gap-3 py-3">
+              <li key={step.name} className="flex items-start gap-3">
+                <StepIcon name={step.name} active={view.next?.name === step.name} />
                 <div>
-                  <p className="font-medium text-navy">{step.label}</p>
-                  <p className="text-sm text-muted">{step.detail}</p>
+                  <p className="text-[18px] font-bold text-navy">{step.label}</p>
+                  <p className="text-[15px] text-muted">{step.detail}</p>
                 </div>
-                <Chip tone={step.state === "done" ? "done" : step.state === "open" ? "open" : "neutral"}>
-                  {step.state === "done" ? "Done" : step.state === "open" ? "Open" : "Later"}
-                </Chip>
               </li>
             ))}
           </ul>
 
-          {doneToday ? (
-            <p className="mt-4 text-sm text-muted">
-              Done for today.
-              {todayRow?.best_score !== null && todayRow?.best_score !== undefined
-                ? ` Score ${todayRow.best_score}.`
-                : ""}{" "}
+          {action ? (
+            <Link
+              href={hrefFor(view.next?.name ?? "")}
+              className="mt-5 flex min-h-14 items-center justify-center rounded-2xl bg-marigold text-[18px] font-bold text-navy shadow-[0_6px_0_0_var(--color-marigold-deep)]"
+            >
+              {action}
+            </Link>
+          ) : (
+            <p className="mt-4 text-center text-[15px] text-muted">
+              Done for today.{" "}
               <Link href="/scenes" className="text-blue underline">
                 Want more?
               </Link>
             </p>
-          ) : action ? (
+          )}
+        </section>
+
+        <section className="mx-4 mt-4 rounded-[24px] border border-line px-4 py-3">
+          <div className="flex items-end justify-between">
+            {strip.map((day, index) => (
+              <div key={day.date} className="flex flex-col items-center gap-1">
+                <Cup state={day.mark === "lit" ? "lit" : day.mark === "rest" ? "rest" : day.mark === "today" ? "today" : "future"} />
+                <span className="text-[13px] font-semibold text-muted">{WEEKDAY[index]}</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-center text-[15px] font-semibold text-navy">
+            {lit} day{lit === 1 ? "" : "s"} lit
+            {streak && streak.rest_days > 0 ? ` and ${streak.rest_days} rest day${streak.rest_days === 1 ? "" : "s"} saved` : ""}
+          </p>
+        </section>
+
+        {leftMinutes !== null && leftMinutes <= 30 ? (
+          <p className="mt-3 px-5 text-center text-[14px] text-muted">
+            {leftMinutes > 0
+              ? `${leftMinutes} call minutes left until ${shortDate(entitlement!.ends_at.slice(0, 10))}`
+              : `Your plan ended on ${shortDate(entitlement!.ends_at.slice(0, 10))}. Your path and cards are saved.`}
+          </p>
+        ) : null}
+
+        <nav className="mt-auto flex items-center justify-around border-t border-line px-2 pt-2">
+          {[
+            { label: "Today", href: "/today", active: true },
+            { label: "Path", href: "/path", active: false },
+            { label: "Phrases", href: "/phrases", active: false },
+            { label: "Progress", href: "/progress", active: false },
+          ].map((tab) => (
             <Link
-              href={hrefFor(view.next?.name ?? "")}
-              className="mt-4 block rounded-card bg-blue px-4 py-3 text-center text-sm font-semibold text-white"
+              key={tab.label}
+              href={tab.href}
+              className={`flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[12px] font-semibold ${tab.active ? "text-blue" : "text-muted"}`}
             >
-              {action}
+              <span className={`size-5 rounded-md ${tab.active ? "bg-blue/15" : "bg-transparent"}`} aria-hidden />
+              {tab.label}
             </Link>
-          ) : null}
-
-          {atRisk ? (
-            <p className="mt-3 text-sm text-muted">One warm up keeps tonight&apos;s window lit. 2 minutes.</p>
-          ) : null}
-          {streak && streak.current === 0 && streak.longest > 0 && !facts.notPlaced ? (
-            <p className="mt-3 text-sm text-muted">
-              Welcome back. Your longest run is {streak.longest} days. Today starts a new one.
-            </p>
-          ) : null}
-          {reportFailed ? (
-            <p className="mt-3 text-sm text-bad">
-              Your report didn&apos;t finish.{" "}
-              <Link href="/scenes" className="underline">
-                Try again
-              </Link>
-            </p>
-          ) : null}
-        </Card>
-      )}
-
-      <Card className="p-5">
-        <p className="text-sm text-muted">Where you are</p>
-        <p className="mt-1 text-base font-medium text-navy">
-          {path.next
-            ? `Building 1, floor ${path.next.chapter}, room ${path.next.position} of 4`
-            : path.finished
-              ? "Building 1 is finished"
-              : "Your next floor is being built"}
-        </p>
-      </Card>
-
-      {leftMinutes !== null && leftMinutes <= 30 ? (
-        <p className="text-sm text-muted">
-          {leftMinutes > 0
-            ? `${leftMinutes} call minutes left until ${shortDate(entitlement!.ends_at.slice(0, 10))}`
-            : `Your plan ended on ${shortDate(entitlement!.ends_at.slice(0, 10))}. Your path and cards are saved.`}
-        </p>
-      ) : null}
+          ))}
+        </nav>
+      </div>
     </main>
   );
 }
