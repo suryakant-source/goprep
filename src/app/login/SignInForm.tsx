@@ -47,9 +47,7 @@ export function SignInForm() {
         return;
       }
       setStep("code");
-      setMessage(
-        `If ${email.trim()} is reachable, a link is on its way. Open it and you are in. If the email carries a code instead, type it below.`,
-      );
+      setMessage(`If ${email.trim()} is reachable, a code is on its way. It expires in an hour.`);
     } catch {
       setMessage("The sign-in service did not answer. Check your connection and try again.");
     } finally {
@@ -72,9 +70,9 @@ export function SignInForm() {
         setMessage(readable(error.message));
         return;
       }
-      // Today is the home screen (plan 10.3). Onboarding sends a new person to /start
-      // from there; everyone else lands on the day.
-      router.replace("/today");
+      // The scene list, until the Today screen exists (A3). Signing in must land on
+      // a page that is there.
+      router.replace("/scenes");
       router.refresh();
     } catch {
       setMessage("The sign-in service did not answer. Check your connection and try again.");
@@ -87,8 +85,8 @@ export function SignInForm() {
     <div className="space-y-3">
       {step === "email" ? (
         <form onSubmit={sendCode} className="space-y-2">
-          <label htmlFor="email" className="block text-sm font-medium text-navy">
-            Email
+          <label htmlFor="email" className="sr-only">
+            Your email
           </label>
           <input
             id="email"
@@ -97,20 +95,20 @@ export function SignInForm() {
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="you@example.com"
-            className="w-full rounded-xl border border-line bg-card px-4 py-3 text-base text-navy"
+            placeholder="Your email"
+            className="w-full rounded-2xl border border-transparent bg-[#eef1f6] px-5 py-4 text-[17px] text-navy placeholder:text-muted"
           />
           <button
             type="submit"
             disabled={busy || email.trim().length === 0}
-            className="min-h-11 w-full rounded-xl bg-blue px-4 text-base font-semibold text-white disabled:bg-blue/40"
+            className="mt-3 min-h-14 w-full rounded-2xl bg-marigold px-4 text-[18px] font-bold text-navy shadow-[0_6px_0_0_var(--color-marigold-deep)] disabled:opacity-60"
           >
             {busy ? "Sending..." : "Send me a code"}
           </button>
         </form>
       ) : (
         <form onSubmit={verifyCode} className="space-y-2">
-          <label htmlFor="code" className="block text-sm font-medium text-navy">
+          <label htmlFor="code" className="sr-only">
             Code from the email
           </label>
           <input
@@ -122,12 +120,12 @@ export function SignInForm() {
             value={code}
             onChange={(event) => setCode(event.target.value)}
             placeholder="12345678"
-            className="w-full rounded-xl border border-line bg-card px-4 py-3 text-base tracking-[0.3em] text-navy"
+            className="w-full rounded-2xl border border-transparent bg-[#eef1f6] px-5 py-4 text-[17px] tracking-[0.3em] text-navy"
           />
           <button
             type="submit"
             disabled={busy || code.trim().length < 6}
-            className="min-h-11 w-full rounded-xl bg-blue px-4 text-base font-semibold text-white disabled:bg-blue/40"
+            className="mt-3 min-h-14 w-full rounded-2xl bg-marigold px-4 text-[18px] font-bold text-navy shadow-[0_6px_0_0_var(--color-marigold-deep)] disabled:opacity-60"
           >
             {busy ? "Checking..." : "Sign in"}
           </button>
