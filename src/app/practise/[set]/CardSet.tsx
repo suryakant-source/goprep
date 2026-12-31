@@ -47,6 +47,7 @@ const ACTION =
 export function CardSet({ set, cards, streak }: { set: string; cards: WarmupCard[]; streak: number }) {
   const router = useRouter();
   const [session, setSession] = useState<SessionState>(() => startSession(cards));
+  const [pending, setPending] = useState<SessionState | null>(null);
   const [phase, setPhase] = useState<"ask" | "right" | "wrong" | "answer">("ask");
   const [picked, setPicked] = useState<number | null>(null);
   const [built, setBuilt] = useState<number[]>([]);
@@ -57,7 +58,7 @@ export function CardSet({ set, cards, streak }: { set: string; cards: WarmupCard
 
   const item = currentItem(session);
   const card = item?.card;
-  const type = card ? cardTypeFor(card.box, card.answer) ?? "say" : "say";
+  const type = card ? (card.kind === "phrase" ? "say" : cardTypeFor(card.box, card.answer) ?? "say") : "say";
 
   const options = useMemo(
     () => (card ? chooseOptions(card, () => 0.9) : []),
@@ -86,13 +87,16 @@ export function CardSet({ set, cards, streak }: { set: string; cards: WarmupCard
 
   function record(correct: boolean) {
     if (!session.queue.length) return;
+    // The card stays on screen with its feedback; the set moves on at Continue.
     const next = answerCard(session, correct);
-    setSession(next);
+    setPending(next);
     setPhase(correct ? "right" : "wrong");
     if (next.complete) void save(next);
   }
 
   function advance() {
+    if (pending) setSession(pending);
+    setPending(null);
     setPhase("ask");
     setPicked(null);
     setBuilt([]);
@@ -161,6 +165,12 @@ export function CardSet({ set, cards, streak }: { set: string; cards: WarmupCard
       {card.kind === "fix" && type !== "say" ? (
         <p className="mt-4 rounded-2xl bg-teal-soft px-4 py-3 text-[15px] text-navy">
           <span className="block text-[11px] uppercase tracking-wide text-teal">You said</span>
+          {card.prompt}
+        </p>
+      ) : null}
+      {card.kind === "phrase" ? (
+        <p className="mt-4 rounded-2xl bg-teal-soft px-4 py-3 text-[15px] text-navy">
+          <span className="block text-[11px] uppercase tracking-wide text-teal">When to use it</span>
           {card.prompt}
         </p>
       ) : null}
