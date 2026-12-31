@@ -66,9 +66,14 @@ export class LiveTranscript {
   }
 
   /** For captions: includes words still being recognised. */
-  captions(last = 4): { id: string; speaker: "user" | "ai"; text: string }[] {
+  captions(last = 4): { id: string; speaker: "user" | "ai"; text: string; interim: string }[] {
     return [...this.lines]
-      .map(([id, l]) => ({ id, speaker: l.speaker, text: (l.final + l.interim).trim() }))
+      .map(([id, l]) => ({
+        id,
+        speaker: l.speaker,
+        text: (l.final + l.interim).trim(),
+        interim: l.final.trim() ? l.interim.trim() : "",
+      }))
       .filter((l) => l.text)
       .slice(-last);
   }

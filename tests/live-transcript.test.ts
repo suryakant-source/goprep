@@ -117,6 +117,17 @@ describe("live transcript", () => {
     t.handle(start("tr_0", "user"));
     t.handle(delta("tr_0", "I am work", "interim"));
 
-    expect(t.captions()).toEqual([{ id: "tr_0", speaker: "user", text: "I am work" }]);
+    expect(t.captions()).toEqual([{ id: "tr_0", speaker: "user", text: "I am work", interim: "I am work" }]);
+  });
+
+  it("keeps the settled words apart from the ones still being heard", () => {
+    const t = new LiveTranscript();
+    t.handle(start("tr_0", "user"));
+    t.handle(delta("tr_0", "I am working", "final"));
+    t.handle(delta("tr_0", " on it", "interim"));
+
+    expect(t.captions()).toEqual([
+      { id: "tr_0", speaker: "user", text: "I am working on it", interim: "on it" },
+    ]);
   });
 });
