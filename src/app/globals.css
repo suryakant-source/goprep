@@ -1,22 +1,26 @@
 @import "tailwindcss";
 
 /**
- * The design tokens (plan 10.0). Colours read from CareerMonke, so Speak feels like
- * part of the product rather than a language game sitting next to it.
+ * The design tokens (plan 10.0), taken from careermonke-speak-screens.pdf: marigold,
+ * teal and blue on ink, never navy and lime.
  *
- * Lime is never text on white - it fails contrast - and red is never used for a
+ * Marigold is never text on white - it fails contrast - and red is never used for a
  * weak score, only for a failure.
  */
 @theme {
-  --color-blue: #2563eb;
-  --color-blue-soft: #eff6ff;
-  --color-navy: #0b1033;
-  --color-navy-soft: #1a2148;
-  --color-lime: #d4f83a;
-  --color-ground: #f8fafc;
+  --color-blue: #2459d6;
+  --color-blue-soft: #eaf0fd;
+  --color-navy: #1f2a44;
+  --color-navy-soft: #2c3853;
+  --color-marigold: #ffab1a;
+  --color-marigold-deep: #d98800;
+  --color-lime: #ffab1a;
+  --color-teal: #0b7f73;
+  --color-teal-soft: #e6f4f1;
+  --color-ground: #fbf7f0;
   --color-card: #ffffff;
-  --color-muted: #526077;
-  --color-line: #e2e8f0;
+  --color-muted: #5a6478;
+  --color-line: #e8e2d6;
   --color-warn: #b45309;
   --color-warn-bg: #fffbeb;
   --color-bad: #b42318;
@@ -24,8 +28,9 @@
 
   --radius-card: 16px;
 
-  /* Inter comes from next/font (layout.tsx sets --font-inter). */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Mukta for text and Baloo 2 for headings, both from next/font in layout.tsx. */
+  --font-sans: var(--font-mukta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-baloo), var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
 
   --text-heading: 28px;
   --text-heading--line-height: 32px;
