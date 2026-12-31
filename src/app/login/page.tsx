@@ -48,13 +48,16 @@ export default async function LoginPage({
         <SignInForm />
       </div>
 
-      <div className="my-6 flex items-center gap-3">
-        <span className="h-px flex-1 bg-line" />
-        <span className="text-xs uppercase tracking-wide text-muted">or</span>
-        <span className="h-px flex-1 bg-line" />
-      </div>
-
-      {googleOn ? <SignInButton /> : null}
+      {googleOn ? (
+        <>
+          <div className="my-6 flex items-center gap-3">
+            <span className="h-px flex-1 bg-line" />
+            <span className="text-xs uppercase tracking-wide text-muted">or</span>
+            <span className="h-px flex-1 bg-line" />
+          </div>
+          <SignInButton />
+        </>
+      ) : null}
 
       <p className="mt-6 text-sm text-muted">
         Signing in with a new address creates your account. The first call sets your level.

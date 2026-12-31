@@ -310,3 +310,9 @@ exact ordering; nothing else changes.
 
 What this costs: two people with the same pair of tied themes may get a different order than a true md5 would
 have given them. No stored data depends on the choice, and the theme is recorded on the season when it is made.
+
+## 25. The sign-in page hides its "or" along with the button it separates (2026-12-31)
+
+The design's first screen puts an "or" rule between the email form and the other ways in. Google sits behind
+`GOOGLE_SIGNIN` and CareerMonke's one-tap sign-in is not built yet (B8), so with the flag off the rule was the
+last thing on the page and pointed at nothing. The rule now renders only when there is a button under it.
