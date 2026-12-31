@@ -9,6 +9,9 @@
 name: Preview version
 
 on:
+  # A push to any lane branch builds a preview; main is excluded because it deploys.
+  push:
+    branches-ignore: [main]
   workflow_dispatch:
 
 concurrency:
