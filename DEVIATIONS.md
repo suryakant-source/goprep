@@ -316,3 +316,35 @@ have given them. No stored data depends on the choice, and the theme is recorded
 The design's first screen puts an "or" rule between the email form and the other ways in. Google sits behind
 `GOOGLE_SIGNIN` and CareerMonke's one-tap sign-in is not built yet (B8), so with the flag off the rule was the
 last thing on the page and pointed at nothing. The rule now renders only when there is a button under it.
+
+## 26. The money path: the free minutes, the wall, the offer, and a closed checkout (2026-12-31)
+
+Built on the owner's instruction ("make it like goprep, gamified") and his posture on it: the research is a
+short pass, the build is ordered the way a business needs it, and the first rupee is the thing to get right.
+
+- **The free tier is the try.** Twelve minutes of calls, once per account, from `FREE_TOTAL_SECONDS` in
+  `src/lib/plan/limits.ts` - the same constant the call route enforces, so the screen and the refusal cannot
+  disagree. The plan screen used to hard-code 600 seconds against the route's 720; that was a screen promising
+  two minutes that the route would not give. One constant now.
+- **The wall is an account state, not a pop-up.** `wallView` in `src/lib/plan/offer.ts` answers for every screen
+  that needs to say it, so Today, Plan and the offer screen cannot tell three stories. It sits at the moment the
+  minutes are gone, never during a call, and it names what stays free next to what a plan adds.
+- **Prices are absent, not invented.** `OFFER_TERMS` carries `price: null` until the owner gives the numbers.
+  While it is null the offer's one button is "Tell me when checkout opens", which writes one `events` row
+  (`upgrade_interest`) and charges nothing. When the prices arrive, filling the two numbers turns the same button
+  into the plan link with no other change.
+- **Checkout is not connected.** No provider, no card form, no entitlement written by this code. A plan still
+  arrives the way it did before: an `entitlements` row from CareerMonke or by hand.
+- **The landing page is public.** `/` and `/play` are the only paths outside the auth gate besides `/login` and
+  the callback. A signed-in visitor to `/` is sent to `/today`; the old redirect went to `/scenes`.
+- **The free game is honest about what it is.** The 60-second room uses a clock and a topic, no microphone, and
+  says so. It is the top of the funnel and the demo, and it does not pretend to listen.
+
+## 27. The comeback card on Today (2026-12-31)
+
+The week strip has shown missed days since Phase 2, but nothing on the screen said anything about them, and a gap
+with no words reads as a reproach. `src/lib/today/comeback.ts` counts the days that did not count since the last
+one that did, and Today says the number plainly, then what still counts today (a warm up counts on its own,
+without a call). No streak-loss warning, no "your run is over": that is the mechanic that makes people quit
+instead of returning. The card is absent for someone who has never practised and for anyone who practised
+yesterday.

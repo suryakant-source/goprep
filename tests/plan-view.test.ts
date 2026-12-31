@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WHAT_A_PLAN_ADDS, minutesLeft, minutesUsed, planView, shortDate } from "@/lib/plan/view";
+import { OFFER_PATH, WHAT_A_PLAN_ADDS, minutesLeft, minutesUsed, planView, shortDate } from "@/lib/plan/view";
 
 const today = "2026-12-30";
 
@@ -32,8 +32,8 @@ describe("someone with no plan", () => {
     expect(view.lines).toContain("all of CareerMonke's job search");
   });
 
-  it("offers the one button and no renewal line", () => {
-    expect(view.action).toEqual({ label: "See CareerMonke plans", href: "https://careermonke.com/pricing" });
+  it("offers the one button, on our own offer screen, and no renewal line", () => {
+    expect(view.action).toEqual({ label: "See the plan and the price", href: OFFER_PATH });
     expect(view.renew).toBe(false);
     expect(view.bar).toBeNull();
   });

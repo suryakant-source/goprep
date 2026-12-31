@@ -5,6 +5,8 @@ import { dayView, primaryAction, type DayFacts, type Target } from "@/lib/today/
 import { litCount, weekStrip } from "@/lib/today/week";
 import { pathView, type PathLesson } from "@/lib/path/state";
 import { minutesLeft, shortDate } from "@/lib/plan/view";
+import { wallView } from "@/lib/plan/offer";
+import { comebackView } from "@/lib/today/comeback";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -92,7 +94,7 @@ export default async function TodayPage() {
   const now = new Date();
   const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
-  const [profileRes, progressRes, callsRes, streakRes, lessonsRes, entRes, usageRes, dueRes, allCallsRes, xpRes] =
+  const [profileRes, progressRes, callsRes, streakRes, lessonsRes, entRes, usageRes, dueRes, allCallsRes, xpRes, lifetimeRes] =
     await Promise.all([
       admin.from("profiles").select("display_name, daily_target, onboarded_at").eq("user_id", user.id).maybeSingle(),
       admin
@@ -125,6 +127,7 @@ export default async function TodayPage() {
         .or(`due_on.is.null,due_on.lte.${today}`),
       admin.from("calls").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "completed"),
       admin.from("xp_events").select("xp").eq("user_id", user.id),
+      admin.from("usage_ledger").select("reserved_sec, billed_sec").eq("user_id", user.id),
     ]);
 
   const profile = profileRes.data;
@@ -166,6 +169,16 @@ export default async function TodayPage() {
   const planEnded = Boolean(entitlement) && new Date(entitlement!.ends_at).getTime() < now.getTime();
   const isMember = Boolean(entitlement) && !planEnded;
 
+  // The free minutes are spent once, for good, so the wall reads the lifetime total
+  // rather than the rolling month the header shows a member.
+  const lifetimeSeconds = (lifetimeRes.data ?? []).reduce((sum, row) => sum + (row.billed_sec ?? row.reserved_sec ?? 0), 0);
+  const wall = wallView({
+    usedSeconds: lifetimeSeconds,
+    member: isMember,
+    ended: planEnded,
+    planMinutesLeft: leftMinutes,
+  });
+
   const facts: DayFacts = {
     target: (profile?.daily_target === "light" ? "light" : "full") as Target,
     warmupDone: Boolean(todayRow?.warmup_done),
@@ -192,6 +205,7 @@ export default async function TodayPage() {
   const action = primaryAction(view, facts);
 
   const litDays = (progressRes.data ?? []).filter((row) => row.warmup_done || row.call_done).map((row) => row.day);
+  const comeback = comebackView({ today, lastDay: streak?.last_day ?? null, litDays });
   const strip = weekStrip({ today, litDays, restDays: [] });
   const lit = litCount(strip);
 
@@ -240,6 +254,13 @@ export default async function TodayPage() {
             {bubble}
           </p>
         </div>
+
+        {comeback.show ? (
+          <section className="mx-4 mt-4 rounded-[24px] border border-teal/40 bg-teal-soft px-4 py-3">
+            <p className="font-display text-[17px] font-bold text-navy">{comeback.headline}</p>
+            <p className="mt-1 text-[14px] leading-5 text-muted">{comeback.line}</p>
+          </section>
+        ) : null}
 
         <section className="mx-4 mt-5 rounded-[24px] border border-line p-4">
           <div className="flex items-baseline justify-between">
@@ -295,6 +316,19 @@ export default async function TodayPage() {
             {streak && streak.rest_days > 0 ? ` and ${streak.rest_days} rest day${streak.rest_days === 1 ? "" : "s"} saved` : ""}
           </p>
         </section>
+
+        {wall.state === "wall" || wall.state === "ended" ? (
+          <section className="mx-4 mt-4 rounded-[24px] border border-marigold/60 bg-warn-bg px-4 py-4">
+            <p className="font-display text-[17px] font-bold leading-6 text-navy">{wall.headline}</p>
+            <p className="mt-1 text-[14px] leading-5 text-muted">{wall.lines[0]}</p>
+            <Link
+              href="/upgrade"
+              className="mt-3 flex min-h-12 items-center justify-center rounded-2xl bg-marigold text-[16px] font-bold text-navy shadow-[0_4px_0_0_var(--color-marigold-deep)]"
+            >
+              See the plan
+            </Link>
+          </section>
+        ) : null}
 
         {leftMinutes !== null && leftMinutes <= 30 ? (
           <p className="mt-3 px-5 text-center text-[14px] text-muted">

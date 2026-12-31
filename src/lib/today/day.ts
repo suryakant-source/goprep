@@ -91,7 +91,7 @@ function fixesDetail(facts: DayFacts): string {
 
 function callDetail(facts: DayFacts): string {
   if (facts.planEnded) return "Your plan ended";
-  if (facts.noCallMinutes) return "Call minutes come with a CareerMonke plan";
+  if (facts.noCallMinutes) return "Your free minutes are done";
   if (facts.nextFloorBuilding) return "Your next floor is being built. Try a free scene for now.";
   if (!facts.nextRoom) return "The next open room";
   return `${facts.nextRoom.title}, with ${facts.nextRoom.persona} · ${facts.nextRoom.minutes} min`;
