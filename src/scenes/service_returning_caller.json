@@ -1,0 +1,39 @@
+{
+  "id": "service_returning_caller",
+  "track": "service",
+  "title": "The Third Call",
+  "task": "Take ownership of a problem the customer has raised twice before.",
+  "minutes": 5,
+  "persona": {
+    "name": "Mrs. Joshi",
+    "role": "customer calling about the same complaint for the third time"
+  },
+  "scenario": "Mrs. Joshi has called twice about a broken washing machine and been promised a visit both times. Nobody came. She is close to giving up on you, and this call decides it.",
+  "openingLine": "This is the third time I am calling. Nobody came on Saturday either - who is actually handling this?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Show you know the history",
+      "starterPhrases": [
+        "I can see you called on... and on...",
+        "You have been promised a visit twice, and it did not happen."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Take ownership",
+      "starterPhrases": [
+        "I am taking this call myself and I will not pass it on.",
+        "This is on us, and I will fix it."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Give a firm date",
+      "starterPhrases": [
+        "The engineer will be with you on... between...",
+        "You have my word: ... at ..."
+      ]
+    }
+  ]
+}

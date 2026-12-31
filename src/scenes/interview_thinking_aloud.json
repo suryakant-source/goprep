@@ -1,0 +1,39 @@
+{
+  "id": "interview_thinking_aloud",
+  "track": "interview",
+  "title": "Think Out Loud",
+  "task": "Work through a problem out loud, the way an interviewer wants to hear.",
+  "minutes": 4,
+  "persona": {
+    "name": "Rohit",
+    "role": "senior interviewer at a consulting firm in Mumbai"
+  },
+  "scenario": "Rohit gives you a small case: a shop whose sales fell last quarter. He is not testing the answer, he is testing whether he can follow your thinking - so asking a question first is allowed and expected.",
+  "openingLine": "Here is a small problem: a client's shop sales fell twenty percent last quarter. Where would you start?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Ask one question before answering",
+      "starterPhrases": [
+        "Before I answer, can I ask...",
+        "One thing I would want to know is..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Explain your steps",
+      "starterPhrases": [
+        "First I would check...",
+        "Then I would look at..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Give a final answer",
+      "starterPhrases": [
+        "So my answer would be...",
+        "Putting that together, I would say..."
+      ]
+    }
+  ]
+}

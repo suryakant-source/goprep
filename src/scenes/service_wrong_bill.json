@@ -1,0 +1,39 @@
+{
+  "id": "service_wrong_bill",
+  "track": "service",
+  "title": "The Wrong Bill",
+  "task": "Check the details, explain the charge, agree the fix.",
+  "minutes": 4,
+  "persona": {
+    "name": "Mr. Gupta",
+    "role": "customer billed twice for one subscription"
+  },
+  "scenario": "Mr. Gupta has been charged twice this month. He has the statement open and reads out two amounts. You need the dates before you can say anything useful.",
+  "openingLine": "There are two charges here for the same month. Can you explain why?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Check the details",
+      "starterPhrases": [
+        "Can you read me the two dates?",
+        "Let me pull up the account - the amount was..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Explain the charge",
+      "starterPhrases": [
+        "The second charge is...",
+        "That one is a renewal that..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Agree how to fix it",
+      "starterPhrases": [
+        "I will reverse the extra charge today.",
+        "Shall I refund it to the same card?"
+      ]
+    }
+  ]
+}

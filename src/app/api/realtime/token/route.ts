@@ -1,9 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { z } from "zod";
 import { requireEnv } from "@/lib/env";
-import { STALE_CALL_MS } from "@/lib/calls/closeCall";
-import { readConcurrencyLimit } from "@/lib/realtime/concurrency";
-import { readCostLimits, startOfTodayIst } from "@/lib/realtime/costGuards";
+import { phase2Allowed, readPhase2Users } from "@/lib/flags";
+import { LIMIT_MESSAGES, readCallLimits } from "@/lib/plan/limits";
 import {
   buildGeminiHeaders,
   buildGeminiInteractionRequest,
@@ -21,20 +19,17 @@ import {
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getScene } from "@/lib/scenes";
-import type { TutorStyle } from "@/shared/types";
+import { RealtimeTokenRequestSchema } from "@/shared/schemas";
+import type { CallKind, Scene, TutorStyle } from "@/shared/types";
 
-/** A call that started this long ago and never finished is treated as gone. */
-const ACTIVE_CALL_WINDOW_MS = 15 * 60_000;
-
-const RequestSchema = z.object({
-  sceneId: z.string().min(1),
-  tutorStyle: z.enum(["kind", "strict"]),
-});
+/** Until the profile carries a difficulty (0003), a Phase 2 call uses the schema's own default. */
+const PHASE2_DEFAULT_DIFFICULTY = 2;
 
 async function createProviderSession(input: {
-  sceneId: string;
+  scene: Scene;
   tutorStyle: TutorStyle;
   model: string;
+  phase2?: { difficulty: number };
 }): Promise<ProviderSession> {
   try {
     return await createProviderSessionUnlogged(input);
@@ -49,9 +44,10 @@ async function createProviderSession(input: {
 }
 
 async function createProviderSessionUnlogged(input: {
-  sceneId: string;
+  scene: Scene;
   tutorStyle: TutorStyle;
   model: string;
+  phase2?: { difficulty: number };
 }): Promise<ProviderSession> {
   const provider = readRealtimeProvider();
   if (provider !== "gemini") {
@@ -61,11 +57,11 @@ async function createProviderSessionUnlogged(input: {
   }
 
   const apiKey = requireEnv(realtimeApiKeyVariable(provider));
-  const scene = getScene(input.sceneId);
   const body = buildGeminiInteractionRequest({
-    scene,
+    scene: input.scene,
     tutorStyle: input.tutorStyle,
     model: input.model,
+    phase2: input.phase2,
   });
 
   const created = await fetch(GEMINI_INTERACTIONS_URL, {
@@ -91,118 +87,120 @@ async function createProviderSessionUnlogged(input: {
 }
 
 export async function POST(request: NextRequest) {
-  const parsed = RequestSchema.safeParse(await request.json().catch(() => null));
+  const parsed = RealtimeTokenRequestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ message: "Bad request." }, { status: 400 });
+    return NextResponse.json({ code: "invalid", message: LIMIT_MESSAGES.invalid }, { status: 400 });
   }
 
   const supabase = await createSupabaseServerClient();
   const admin = createSupabaseAdminClient();
 
-  // A call that is still `started` after the active window is not running: the tab
-  // is gone, the socket died, or the phone slept. Without this the row stays
-  // `started` for ever, which reads as a call in progress from yesterday and leaves
-  // the report nothing to work from. Cheap, bounded, and it runs before the counts
-  // that would otherwise include it.
-  const now = new Date();
-  await admin
-    .from("calls")
-    .update({ status: "failed", ended_by: "error", ended_at: now.toISOString() })
-    .eq("status", "started")
-    .lt("started_at", new Date(now.getTime() - STALE_CALL_MS).toISOString());
-
-  // One person is in one call at a time. A tab that was closed mid-call leaves a
-  // row at `started`, and counting it against the concurrency limit locks the same
-  // person out of their next attempt for the whole active window - which is exactly
-  // what happened to the first real user: three abandoned rows and a 429 saying all
-  // lines were busy. Closing their own previous rows is honest (they are not on a
-  // call) and it self-heals without a sweeper.
   const {
-    data: { user: currentUser },
+    data: { user },
   } = await supabase.auth.getUser();
+  if (!user) {
+    return NextResponse.json(
+      { code: "unauthorized", message: LIMIT_MESSAGES.unauthorized },
+      { status: 401 },
+    );
+  }
 
   // The audio notice is a precondition, not a decoration: no acceptance, no call.
-  if (currentUser) {
-    const { data: profile } = await admin
-      .from("profiles")
-      .select("notice_accepted_at")
-      .eq("user_id", currentUser.id)
-      .maybeSingle();
-    if (!profile?.notice_accepted_at) {
-      return NextResponse.json(
-        { message: "Accept the notice about your voice before starting a call." },
-        { status: 403 },
-      );
-    }
-  }
-  if (currentUser) {
-    await admin
-      .from("calls")
-      .update({ status: "failed", ended_by: "error", ended_at: now.toISOString() })
-      .eq("user_id", currentUser.id)
-      .eq("status", "started");
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("notice_accepted_at")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (!profile?.notice_accepted_at) {
+    return NextResponse.json({ code: "consent", message: LIMIT_MESSAGES.consent }, { status: 403 });
   }
 
-  const startOfToday = startOfTodayIst(new Date()).toISOString();
-  const activeSince = new Date(Date.now() - ACTIVE_CALL_WINDOW_MS).toISOString();
   const provider = readRealtimeProvider();
+  const limits = readCallLimits();
 
   const result = await issueRealtimeToken(parsed.data, {
-    getUser: async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      return user ? { id: user.id } : null;
+    getUser: async () => ({ id: user.id }),
+
+    getScene: async ({ kind, sceneId, lessonId }: { kind: CallKind; sceneId?: string; lessonId?: string }) => {
+      // A lesson's scene is whatever was stored when the floor was built, so an old
+      // lesson keeps the words it was created with.
+      if (kind === "lesson" && lessonId) {
+        const { data } = await admin
+          .from("lessons")
+          .select("scene")
+          .eq("id", lessonId)
+          .eq("user_id", user.id)
+          .maybeSingle();
+        return (data?.scene as Scene | undefined) ?? null;
+      }
+      try {
+        return getScene(sceneId ?? "");
+      } catch {
+        return null;
+      }
     },
-    countUserCallsToday: async (userId) => {
-      const { count } = await admin
+
+    // One call: closes the caller's abandoned call, checks every limit and reserves
+    // the minutes under one lock (F8, F9, F10). Two tabs cannot both pass.
+    reserveCall: async (row) => {
+      const { data, error } = await admin.rpc("reserve_call", {
+        p_user: row.userId,
+        p_kind: row.kind,
+        p_lesson: row.lessonId,
+        p_scene: row.scene,
+        p_style: row.tutorStyle,
+        p_model: row.model,
+        p_free_total_sec: row.limits.freeTotalSec,
+        p_day_sec: row.limits.daySec,
+        p_all_day_sec: row.limits.allDaySec,
+        p_max_active: row.limits.maxActive,
+      });
+      if (error) {
+        // The function is the only thing that knows why; a missing migration shows up
+        // here, so the message is logged rather than swallowed.
+        console.error("reserve_call failed", error.message);
+        return { callId: null, error: "invalid" };
+      }
+      const first = (Array.isArray(data) ? data[0] : data) as
+        | { call_id: string | null; error: string | null }
+        | undefined;
+      return { callId: first?.call_id ?? null, error: first?.error ?? null };
+    },
+
+    // The Phase 2 prompt and session settings are for the flag group only, so a
+    // Phase 1 user's call is byte for byte what it was before this change.
+    createProviderSession: (input) =>
+      createProviderSession({
+        ...input,
+        phase2: phase2Allowed(readPhase2Users(), user.email)
+          ? { difficulty: PHASE2_DEFAULT_DIFFICULTY }
+          : undefined,
+      }),
+
+    // The provider's session id is what lets the server cancel an overrun call, so it
+    // is saved as soon as it exists. It is not fatal to the call if the column is not
+    // there yet (0003 adds it).
+    saveInteraction: async (callId, interactionId) => {
+      const { error } = await admin
         .from("calls")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", userId)
-        .gte("started_at", startOfToday);
-      return count ?? 0;
+        .update({ provider_interaction_id: interactionId })
+        .eq("id", callId);
+      if (error) console.error("could not save the interaction id", error.message);
     },
-    countAllCallsToday: async () => {
-      const { count } = await admin
-        .from("calls")
-        .select("id", { count: "exact", head: true })
-        .gte("started_at", startOfToday);
-      return count ?? 0;
-    },
-    countActiveCalls: async () => {
-      const { count } = await admin
-        .from("calls")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "started")
-        .gte("started_at", activeSince);
-      return count ?? 0;
-    },
-    insertCall: async (row) => {
-      const { data, error } = await admin
-        .from("calls")
-        .insert({
-          user_id: row.userId,
-          scene_id: row.sceneId,
-          tutor_style: row.tutorStyle,
-          realtime_model: row.model,
-          status: "started",
-        })
-        .select("id")
-        .single();
-      if (error || !data) throw new Error("could not create the call");
-      return { id: data.id as string };
-    },
+
     markCallFailed: async (callId) => {
-      await admin.from("calls").update({ status: "failed" }).eq("id", callId);
+      await admin.from("calls").update({ status: "failed", ended_by: "error" }).eq("id", callId);
     },
-    createProviderSession,
-    limits: readCostLimits(),
-    concurrencyLimit: readConcurrencyLimit(),
+
+    limits,
     model: readRealtimeModel(provider),
   });
 
   if (!result.ok) {
-    return NextResponse.json({ message: result.message }, { status: result.status });
+    return NextResponse.json(
+      { code: result.code, message: result.message },
+      { status: result.status },
+    );
   }
 
   return NextResponse.json(result.body, { headers: { "Cache-Control": "no-store" } });

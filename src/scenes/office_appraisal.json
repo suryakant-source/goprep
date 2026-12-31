@@ -1,0 +1,39 @@
+{
+  "id": "office_appraisal",
+  "track": "office",
+  "title": "The Appraisal",
+  "task": "Sum up your year, take a criticism calmly, and ask for your next goal.",
+  "minutes": 5,
+  "persona": {
+    "name": "Mr. Menon",
+    "role": "senior manager who writes the ratings for forty people"
+  },
+  "scenario": "It is the end of the year and Mr. Menon has a form with two ratings: one good, one 'meets expectations'. He will mention a criticism from a colleague, and how you take it decides the conversation.",
+  "openingLine": "Let us go through the year. How would you sum up what you delivered?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Sum up your year",
+      "starterPhrases": [
+        "The main things I delivered were...",
+        "If I pick two, they are..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Answer a criticism calmly",
+      "starterPhrases": [
+        "I heard that too, and what I did about it was...",
+        "That is fair. What happened was..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Ask for your next goal",
+      "starterPhrases": [
+        "What would you like me to focus on next year?",
+        "What would make this a strong year for you?"
+      ]
+    }
+  ]
+}

@@ -16,9 +16,14 @@ describe("groupScenes", () => {
 
   it("puts the angry-customer role-play under service, not interview", () => {
     const service = groups.find((group) => group.track === "service");
-    expect(service?.scenes.map((scene) => scene.id)).toEqual(["service_angry_customer"]);
+    expect(service?.scenes.map((scene) => scene.id)).toContain("service_angry_customer");
     const interview = groups.find((group) => group.track === "interview");
     expect(interview?.scenes.some((scene) => scene.id === "service_angry_customer")).toBe(false);
+  });
+
+  it("never lists the placement call among the catalogue", () => {
+    const ids = groups.flatMap((group) => group.scenes.map((scene) => scene.id));
+    expect(ids).not.toContain("placement_first_call");
   });
 
   it("keeps the list order inside a group", () => {

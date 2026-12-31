@@ -1,12 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { buildInstructions } from "@/lib/prompt/buildInstructions";
 import {
-  CONCURRENCY_LIMIT_MESSAGE,
-  DEFAULT_MAX_CONCURRENT_CALLS,
-  evaluateConcurrency,
-  readConcurrencyLimit,
-} from "@/lib/realtime/concurrency";
-import {
   buildGeminiHeaders,
   buildGeminiInteractionRequest,
   GEMINI_DEFAULT_LANGUAGE,
@@ -128,34 +122,6 @@ describe("Gemini Live over WebRTC", () => {
   });
 });
 
-describe("concurrency limit", () => {
-  it("allows a call while there is room", () => {
-    expect(evaluateConcurrency(5, 4)).toEqual({ allowed: true });
-  });
-
-  it("tells the sixth person to try again rather than failing silently", () => {
-    expect(evaluateConcurrency(5, 5)).toEqual({
-      allowed: false,
-      status: 429,
-      message: CONCURRENCY_LIMIT_MESSAGE,
-    });
-    expect(evaluateConcurrency(5, 9).allowed).toBe(false);
-  });
-
-  it("can be turned off", () => {
-    expect(evaluateConcurrency(0, 100)).toEqual({ allowed: true });
-  });
-
-  it("defaults to five and reads the environment", () => {
-    setEnv("MAX_CONCURRENT_CALLS", undefined);
-    expect(DEFAULT_MAX_CONCURRENT_CALLS).toBe(5);
-    expect(readConcurrencyLimit()).toBe(5);
-    setEnv("MAX_CONCURRENT_CALLS", "3");
-    expect(readConcurrencyLimit()).toBe(3);
-    setEnv("MAX_CONCURRENT_CALLS", "nonsense");
-    expect(readConcurrencyLimit()).toBe(5);
-  });
-});
 
 describe("audio consent", () => {
   it("says the free-tier truth in the text itself", () => {

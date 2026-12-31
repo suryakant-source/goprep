@@ -1,0 +1,39 @@
+{
+  "id": "office_ask_for_raise",
+  "track": "office",
+  "title": "Ask for a Raise",
+  "task": "Ask your manager for more money with two results behind you.",
+  "minutes": 4,
+  "persona": {
+    "name": "Kavita",
+    "role": "manager who has a budget cycle and a boss of her own"
+  },
+  "scenario": "The appraisal cycle is open. You have two things you delivered this year that were not in your job description. Kavita likes you but has a budget and will probably say 'not now' first.",
+  "openingLine": "You wanted to talk about your compensation?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Say what you want",
+      "starterPhrases": [
+        "I would like to discuss my salary. I am hoping for...",
+        "I want to ask for a revision to..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Give two results",
+      "starterPhrases": [
+        "This year I... and I also...",
+        "Two things I delivered were..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Respond to 'not now'",
+      "starterPhrases": [
+        "I understand the timing. Could we agree a date to review it?",
+        "If not now, what would need to be true by...?"
+      ]
+    }
+  ]
+}

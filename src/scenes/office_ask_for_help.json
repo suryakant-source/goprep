@@ -1,0 +1,39 @@
+{
+  "id": "office_ask_for_help",
+  "track": "office",
+  "title": "Ask for Help",
+  "task": "Tell a senior colleague exactly where you are stuck.",
+  "minutes": 3,
+  "persona": {
+    "name": "Sameer",
+    "role": "senior colleague who has worked on this system for six years"
+  },
+  "scenario": "You have been on one bug for two hours and the release is tomorrow. Sameer is busy but not unkind; a vague request wastes his time and yours.",
+  "openingLine": "You look stuck. What is happening with the build?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Say what you are stuck on",
+      "starterPhrases": [
+        "I am stuck on...",
+        "The problem is that..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Say what you tried",
+      "starterPhrases": [
+        "I already tried...",
+        "I checked the logs and..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Ask for something specific",
+      "starterPhrases": [
+        "Could you look at... for five minutes?",
+        "Can you tell me if...?"
+      ]
+    }
+  ]
+}

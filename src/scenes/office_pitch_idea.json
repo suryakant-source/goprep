@@ -1,0 +1,39 @@
+{
+  "id": "office_pitch_idea",
+  "track": "office",
+  "title": "Pitch a Small Idea",
+  "task": "Pitch one improvement to a department head in two minutes.",
+  "minutes": 4,
+  "persona": {
+    "name": "Geeta",
+    "role": "department head who hears five ideas a month"
+  },
+  "scenario": "You have noticed that support tickets get re-opened because the reply template misses one field. Geeta has two minutes and no patience for a long story; she wants the problem, the idea and what it costs.",
+  "openingLine": "You said you had an idea about the support tickets. What is it?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Describe the problem",
+      "starterPhrases": [
+        "Every week we...",
+        "The problem is that..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Explain your idea",
+      "starterPhrases": [
+        "My idea is to...",
+        "If we added... then..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Say what you need",
+      "starterPhrases": [
+        "To try it, I need...",
+        "It would take... and..."
+      ]
+    }
+  ]
+}

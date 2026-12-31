@@ -3,8 +3,9 @@ import { getScene, listScenes, scenes } from "@/lib/scenes";
 import { SceneSchema } from "@/shared/schemas";
 
 describe("scene files", () => {
-  it("has exactly 8 scenes", () => {
-    expect(scenes).toHaveLength(8);
+  it("has every catalogue scene on disk", () => {
+    // 8 from Phase 1 plus the 40 B4 wrote: 16 interview, 16 office, 16 service.
+    expect(scenes).toHaveLength(48);
   });
 
   it("validates every scene against the shared schema", () => {
@@ -37,7 +38,7 @@ describe("scene files", () => {
 
   it("lists interview scenes first, then office, then service", () => {
     const tracks = listScenes().map((scene) => scene.track);
-    const rank = { interview: 0, office: 1, service: 2 } as const;
+    const rank: Record<string, number> = { interview: 0, office: 1, service: 2 };
     const ranks = tracks.map((track) => rank[track]);
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
   });

@@ -1,0 +1,39 @@
+{
+  "id": "interview_working_in_a_team",
+  "track": "interview",
+  "title": "Working in a Team",
+  "task": "Explain how you work with others, including one disagreement.",
+  "minutes": 4,
+  "persona": {
+    "name": "Joseph",
+    "role": "team lead at a manufacturing firm in Chennai"
+  },
+  "scenario": "Joseph runs a team of eight and has had two people leave over unresolved friction. He wants to hear how you behave when you disagree with someone, not how well you get along with everyone.",
+  "openingLine": "Most of this job is working with other people. What part do you usually play in a team?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Describe your part in a team",
+      "starterPhrases": [
+        "In my team I usually...",
+        "People come to me when..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Explain one disagreement",
+      "starterPhrases": [
+        "We disagreed about...",
+        "One time a colleague and I did not agree on..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Say how it ended",
+      "starterPhrases": [
+        "In the end we...",
+        "What settled it was..."
+      ]
+    }
+  ]
+}

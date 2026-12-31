@@ -177,11 +177,11 @@ describe("apply_call_result", () => {
       callId,
       JSON.stringify({ fluency: 60, clarity: 70, grammar: 55, confidence: 65 }),
     ]);
-    await db.query("select mark_step($1::uuid, current_date, 'warmup', 'warmup:1', 10)", [userId]);
-    await db.query("select mark_step($1::uuid, current_date, 'fixes', 'fixes:1', 10)", [userId]);
+    await db.query("select mark_step($1::uuid, ist_today(), 'warmup', 'warmup:1', 10)", [userId]);
+    await db.query("select mark_step($1::uuid, ist_today(), 'fixes', 'fixes:1', 10)", [userId]);
 
     const progress = await db.query<{ xp: number; target_met: boolean }>(
-      "select xp, target_met from daily_progress where user_id = $1 and day = current_date",
+      "select xp, target_met from daily_progress where user_id = $1 and day = ist_today()",
       [userId],
     );
     // 30 for the call (10 + 10 a star), 10 warm up, 10 fixes, 20 for the target.
@@ -191,11 +191,11 @@ describe("apply_call_result", () => {
 
   it("does not pay a step twice for the same key", async () => {
     const userId = await newUser("repeat@example.com");
-    await db.query("select mark_step($1::uuid, current_date, 'warmup', 'warmup:once', 10)", [userId]);
-    await db.query("select mark_step($1::uuid, current_date, 'warmup', 'warmup:once', 10)", [userId]);
+    await db.query("select mark_step($1::uuid, ist_today(), 'warmup', 'warmup:once', 10)", [userId]);
+    await db.query("select mark_step($1::uuid, ist_today(), 'warmup', 'warmup:once', 10)", [userId]);
 
     const xp = await db.query<{ xp: number }>(
-      "select xp from daily_progress where user_id = $1 and day = current_date",
+      "select xp from daily_progress where user_id = $1 and day = ist_today()",
       [userId],
     );
     expect(xp.rows[0].xp).toBe(10);
@@ -239,17 +239,17 @@ describe("apply_review", () => {
     const userId = await newUser("cards@example.com");
     const card = await db.query<{ id: string }>(
       `insert into review_cards (user_id, kind, prompt, answer, due_on)
-       values ($1, 'fix', 'I am working since Monday', 'I have been working since Monday', current_date)
+       values ($1, 'fix', 'I am working since Monday', 'I have been working since Monday', ist_today())
        returning id`,
       [userId],
     );
     const results = JSON.stringify([{ id: card.rows[0].id, correct: true }]);
 
-    await db.query("select apply_review($1::uuid, current_date, 'warmup', 'warmup:set1', $2::jsonb)", [
+    await db.query("select apply_review($1::uuid, ist_today(), 'warmup', 'warmup:set1', $2::jsonb)", [
       userId,
       results,
     ]);
-    await db.query("select apply_review($1::uuid, current_date, 'warmup', 'warmup:set1', $2::jsonb)", [
+    await db.query("select apply_review($1::uuid, ist_today(), 'warmup', 'warmup:set1', $2::jsonb)", [
       userId,
       results,
     ]);
@@ -265,16 +265,16 @@ describe("apply_review", () => {
     const other = await newUser("other@example.com");
     const card = await db.query<{ id: string }>(
       `insert into review_cards (user_id, kind, prompt, answer, due_on)
-       values ($1, 'fix', 'p', 'a', current_date) returning id`,
+       values ($1, 'fix', 'p', 'a', ist_today()) returning id`,
       [owner],
     );
 
     // The owner reviews it once, then someone else sends a set containing its id.
-    await db.query("select apply_review($1::uuid, current_date, 'warmup', 'warmup:owner', $2::jsonb)", [
+    await db.query("select apply_review($1::uuid, ist_today(), 'warmup', 'warmup:owner', $2::jsonb)", [
       owner,
       JSON.stringify([{ id: card.rows[0].id, correct: true }]),
     ]);
-    await db.query("select apply_review($1::uuid, current_date, 'warmup', 'warmup:other', $2::jsonb)", [
+    await db.query("select apply_review($1::uuid, ist_today(), 'warmup', 'warmup:other', $2::jsonb)", [
       other,
       JSON.stringify([{ id: card.rows[0].id, correct: true }]),
     ]);

@@ -1,0 +1,39 @@
+{
+  "id": "office_give_feedback",
+  "track": "office",
+  "title": "Give Feedback",
+  "task": "Tell a junior colleague one thing to change, without deflating them.",
+  "minutes": 4,
+  "persona": {
+    "name": "Aman",
+    "role": "junior colleague who joined four months ago"
+  },
+  "scenario": "Aman's updates in the stand-up are long and bury the point. He is earnest and improving; this is the first real feedback he is getting from you.",
+  "openingLine": "You wanted to talk about my stand-up updates?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Start with what went well",
+      "starterPhrases": [
+        "Your work on... has been good.",
+        "One thing you do well is..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Name one thing to change",
+      "starterPhrases": [
+        "The one thing I would change is...",
+        "It would help if you..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Agree a next step",
+      "starterPhrases": [
+        "Shall we try that from Monday?",
+        "Let us check again next week..."
+      ]
+    }
+  ]
+}

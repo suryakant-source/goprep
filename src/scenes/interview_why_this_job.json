@@ -1,0 +1,39 @@
+{
+  "id": "interview_why_this_job",
+  "track": "interview",
+  "title": "Why This Job",
+  "task": "Tell a hiring manager why this role, and why you.",
+  "minutes": 4,
+  "persona": {
+    "name": "Dev",
+    "role": "hiring manager at a mid-size logistics company in Pune"
+  },
+  "scenario": "You are in the second round for an operations coordinator role. Dev has read your CV and wants to hear, in your words, why you applied and what you would bring. He is friendly but has three other candidates.",
+  "openingLine": "So, you applied for the operations coordinator role. What made you pick this one?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Say what you know about the role",
+      "starterPhrases": [
+        "From what I read, the role is...",
+        "I understand this job involves..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Link it to your experience",
+      "starterPhrases": [
+        "In my last job I...",
+        "This is close to what I did when..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Say what you want to learn",
+      "starterPhrases": [
+        "In this role I want to learn...",
+        "I am hoping to get better at..."
+      ]
+    }
+  ]
+}

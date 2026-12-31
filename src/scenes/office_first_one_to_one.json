@@ -1,0 +1,39 @@
+{
+  "id": "office_first_one_to_one",
+  "track": "office",
+  "title": "First One-to-One",
+  "task": "Talk to your manager about your first weeks, one problem, and feedback.",
+  "minutes": 5,
+  "persona": {
+    "name": "Kavita",
+    "role": "manager who runs a fifteen-minute one-to-one every fortnight"
+  },
+  "scenario": "You joined a month ago. Kavita wants to hear how it is going, and she will notice if you only say 'all good'. She has your onboarding notes open.",
+  "openingLine": "So, one month in. How has it been for you so far?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Share how the first weeks went",
+      "starterPhrases": [
+        "The first few weeks were...",
+        "What surprised me was..."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Raise one problem",
+      "starterPhrases": [
+        "One thing I am finding difficult is...",
+        "I could use help with..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Ask for feedback",
+      "starterPhrases": [
+        "What could I do better at this stage?",
+        "Is there anything you would like me to change?"
+      ]
+    }
+  ]
+}

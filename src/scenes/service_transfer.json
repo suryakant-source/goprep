@@ -1,0 +1,39 @@
+{
+  "id": "service_transfer",
+  "track": "service",
+  "title": "Transfer the Call",
+  "task": "Hand a customer to the right person without losing them.",
+  "minutes": 3,
+  "persona": {
+    "name": "Sana",
+    "role": "customer whose issue needs the billing team"
+  },
+  "scenario": "Sana has explained her problem twice. It needs the billing team, who can fix it in two minutes. A bad transfer means she explains it a third time.",
+  "openingLine": "So can you fix it or not?",
+  "goals": [
+    {
+      "id": "g1",
+      "text": "Say why you must transfer",
+      "starterPhrases": [
+        "This needs our billing team, because...",
+        "I can see the problem but I cannot change it from here."
+      ]
+    },
+    {
+      "id": "g2",
+      "text": "Say who will help",
+      "starterPhrases": [
+        "I am transferring you to... who can...",
+        "The person taking over is..."
+      ]
+    },
+    {
+      "id": "g3",
+      "text": "Give a reference",
+      "starterPhrases": [
+        "Your reference number is...",
+        "I am noting the case number as..."
+      ]
+    }
+  ]
+}
