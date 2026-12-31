@@ -306,17 +306,37 @@ export default async function TodayPage() {
 
         <nav className="mt-auto flex items-center justify-around border-t border-line px-2 pt-2">
           {[
-            { label: "Today", href: "/today", active: true },
-            { label: "Path", href: "/path", active: false },
-            { label: "Phrases", href: "/phrases", active: false },
-            { label: "Progress", href: "/progress", active: false },
+            { label: "Today", href: "/today", active: true, icon: "home" },
+            { label: "Path", href: "/path", active: false, icon: "path" },
+            { label: "Phrases", href: "/phrases", active: false, icon: "bookmark" },
+            { label: "Progress", href: "/progress", active: false, icon: "bars" },
           ].map((tab) => (
             <Link
               key={tab.label}
               href={tab.href}
               className={`flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[12px] font-semibold ${tab.active ? "text-blue" : "text-muted"}`}
             >
-              <span className={`size-5 rounded-md ${tab.active ? "bg-blue/15" : "bg-transparent"}`} aria-hidden />
+              <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                {tab.icon === "home" ? (
+                  <>
+                    <path d="M4 11l8-6 8 6" />
+                    <path d="M6 10v9h12v-9" />
+                  </>
+                ) : tab.icon === "path" ? (
+                  <>
+                    <circle cx="6" cy="18" r="2" />
+                    <circle cx="12" cy="11" r="2" />
+                    <circle cx="18" cy="5" r="2" />
+                    <path d="M7.6 16.4L10.4 12.6M13.6 9.4L16.4 6.6" />
+                  </>
+                ) : tab.icon === "bookmark" ? (
+                  <path d="M7 4h10v16l-5-3.5L7 20z" />
+                ) : (
+                  <>
+                    <path d="M5 19V10M12 19V5M19 19v-6" />
+                  </>
+                )}
+              </svg>
               {tab.label}
             </Link>
           ))}
